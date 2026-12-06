@@ -1,0 +1,994 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,longtable}
+\usepackage[expansion=false]{microtype}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+\urlstyle{same}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Two-Tone Edge Coloring of Subcubic and Claw-Free Graphs]{Two-Tone Edge Coloring of Subcubic and Claw-Free Graphs: Resolution of the Cubic Conjecture, Claw-Free Dichotomy, and Exact Cubic Spectrum}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05C15; Secondary 05C70}
+\keywords{Two-tone edge coloring, $t$-tone coloring, cubic graph, subcubic multigraph, claw-free graph, line graph, one-factorization, strong edge coloring, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+For a simple graph $G = (V, E)$ and positive integers $t$ and $k$, a $t$-tone edge $k$-coloring of $G$ assigns to each edge $e \in E$ a $t$-element subset $f(e) \subseteq \{0, \ldots, k - 1\}$ such that $|f(e_1) \cap f(e_2)| < d_{L(G)}(e_1, e_2)$ for all distinct edges $e_1, e_2 \in E$, where $d_{L(G)}$ denotes distance in the line graph $L(G)$; the minimum such $k$ is the $t$-tone chromatic index $\tau'_t(G)$. When $t = 2$, this requires disjoint $2$-color sets on adjacent edges and distinct $2$-color sets on edges joined by a third edge. Hadeel Al Bazzal introduced $t$-tone edge coloring, established $\tau'_2(G) \le 12$ for all subcubic graphs, $\tau'_2(G) \le 11$ for claw-free subcubic graphs, $\tau'_2(G) \le 10$ for $2$-degenerate subcubic graphs, and $\tau'_2(G) \le 9$ for subcubic series-parallel multigraphs, and conjectured that $\tau'_2(G) \le 9$ for every cubic graph (Conjecture~2.1) and that $\tau'_2(G) \le 8$ for every $K_4$-free cubic graph (Conjecture~2.2). We prove Conjecture~2.1 in full and extend it both to all finite loopless multigraphs $M$ of maximum degree at most $3$, showing $\tau'_2(M) \le 9$, and, via compactness, to all finite or infinite simple graphs $G$ of maximum degree at most $3$, showing $\tau'_2(G) \le 9$. We prove Conjecture~2.2 for all finite or infinite claw-free $K_4$-free simple graphs $G$ of maximum degree at most $3$, showing $\tau'_2(G) \le 8$, while Conjecture~2.2 remains open for general non-claw-free $K_4$-free cubic graphs. As consequences, we establish the exact dichotomy that a claw-free subcubic graph $G$ satisfies $\tau'_2(G) = 9$ if and only if $G$ contains $K_4$, evaluate $\tau'_2$ on $K_4$ ($9$), the diamond $K_4 - e$ ($8$), all cubic claw-free $K_4$-free diamond necklaces $D_m$ for $m \ge 2$ ($8$), Al Bazzal's $10$-vertex diamond-free non-claw-free cubic graph ($8$), the triangular prism $Y_3$ ($7$), and $K_{3, 3}$, the $3$-cube $Q_3$, and the Petersen graph ($6$), and determine the exact set $\{6, 7, 8, 9\}$ of values of $\tau'_2(G)$ attained by finite connected cubic graphs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Main Results}
+
+\subsection{Definitions, Background, and Conjectures}
+
+Unless explicitly identified as a multigraph, every graph $G = (V, E)$ in this paper is undirected, loopless, and simple, with vertex set $V = V(G)$ (finite or infinite) and edge set $E = E(G)$ consisting of unordered pairs $uv = \{u, v\}$ of distinct adjacent vertices. For $v \in V$, let $N_G(v) = \{u \in V : uv \in E\}$ denote the neighborhood of $v$ and $d_G(v) = |N_G(v)|$ its degree. A graph $G$ is \emph{subcubic} if $N_G(v)$ is finite with $d_G(v) \le 3$ for every $v \in V$, and \emph{cubic} (or \emph{$3$-regular}) if $N_G(v)$ is finite with $d_G(v) = 3$ for every $v \in V$. For a finite graph $G$, let $\Delta(G) = \max(\{0\} \cup \{d_G(v) : v \in V\})$ denote its maximum degree. For a positive integer $k$, write $[k] = \{0, 1, \ldots, k - 1\}$, and for any finite set $U$ write $\binom{U}{2} = \{A \subseteq U : |A| = 2\}$.
+
+The concept of $t$-tone vertex coloring was proposed in unpublished work of Fonger, Goss, Phillips, and Segroves \cite{ref11} and developed systematically by Bickle \cite{ref4,ref5}, Cranston, Kim, and Kinnersley \cite{ref8}, Bal, Bennett, Dudek, and Frieze \cite{ref3}, Bickle and Phillips \cite{ref6}, and Dong \cite{ref9,ref10}. For integers $t \ge 1$ and $k \ge 0$, a \emph{$t$-tone vertex $k$-coloring} of a graph $G = (V, E)$ is a map $f : V \to 2^{[k]}$ such that $|f(v)| = t$ for every $v \in V$ and, for every integer $1 \le r \le t$ and all distinct $u, v \in V$ joined by a walk of length $r$ in $G$, one has $|f(u) \cap f(v)| < r$; equivalently, $|f(u) \cap f(v)| < d_G(u, v)$ whenever $u$ and $v$ lie in the same connected component of $G$ (with no intersection constraint between distinct components). The \emph{$t$-tone chromatic number} $\tau_t(G)$ is the least $k \ge 0$ for which $G$ admits a $t$-tone vertex $k$-coloring, with the convention $\tau_t(G) = 0$ if no such $k$ exists (which for finite-degree graphs never occurs).
+
+The \emph{line graph} $L(G)$ of $G$ has vertex set $E(G)$, with two distinct edges $e_1, e_2 \in E(G)$ adjacent in $L(G)$ whenever $e_1 \cap e_2 \ne \emptyset$. Following Hadeel Al Bazzal \cite[Definition~1.1]{ref1}, a \emph{$t$-tone edge $k$-coloring} of $G$ is a function $f : E(G) \to 2^{[k]}$ such that $|f(e)| = t$ for every $e \in E(G)$ and $|f(e_1) \cap f(e_2)| < r$ for every $1 \le r \le t$ and all distinct $e_1, e_2 \in E(G)$ joined by a walk of length $r$ in $L(G)$; the \emph{$t$-tone chromatic index} $\tau'_t(G)$ is the least $k \ge 0$ admitting a $t$-tone edge $k$-coloring (and $0$ if none exists). Specializing to $t = 2$, a \emph{$2$-tone edge $k$-coloring} of $G$ assigns to every edge $e \in E(G)$ a $2$-element subset $f(e) \in \binom{[k]}{2}$ satisfying two local conditions:
+
+\begin{equation}
+\begin{aligned}
+\text{(i)}\quad & f(e_1) \cap f(e_2) = \emptyset && \text{for all distinct } e_1, e_2 \in E(G) \text{ with } e_1 \cap e_2 \ne \emptyset, \\
+\text{(ii)}\quad & f(e_1) \ne f(e_2) && \text{for all distinct } e_1, e_2 \in E(G) \text{ for which some } e \in E(G) \\
+&&& \text{meets both } e_1 \text{ and } e_2.
+\end{aligned} \tag{1}
+\end{equation}
+Note that if $e_1$ and $e_2$ share an endpoint and both have size $2$, condition (i) already implies $f(e_1) \ne f(e_2)$; thus condition (ii) is active precisely when $e_1$ and $e_2$ are vertex-disjoint edges at distance $2$ in $L(G)$, that is, joined by a middle edge $e \in E(G)$. The \emph{$2$-tone chromatic index} is $\tau'_2(G)$, the least $k \ge 0$ for which a $2$-tone edge $k$-coloring exists.
+
+Two-tone edge coloring lies strictly between proper edge coloring and strong edge coloring: if $c_1 : E(G) \to [p]$ is a proper edge coloring and $c_2 : E(G) \to [q]$ is a strong edge coloring (meaning $c_2(e_1) \ne c_2(e_2)$ whenever $1 \le d_{L(G)}(e_1, e_2) \le 2$), then assigning $f(e) = \{c_1(e), p + c_2(e)\}$ gives $\tau'_2(G) \le p + q$ (Proposition~2.2(c)). For cubic graphs, Shannon's bound \cite{ref15} (or Brooks's theorem \cite{ref7} on $L(G)$) gives $p \le 4$ and the theorem of Andersen \cite{ref2} and Hor\'ak, Qing, and Trotter \cite{ref12} gives $q \le 10$, yielding the coarse bound $\tau'_2(G) \le 14$, which agrees at $\Delta = 3$ with Al Bazzal's general upper bound $\tau'_2(G) \le 6\Delta(G) - 4$ for $\Delta(G) \ge 2$ \cite[Theorem~2.2]{ref1}. Since the line graph of a subcubic graph has maximum degree at most $4$, combining the identity $\tau'_2(G) = \tau_2(L(G))$ with Bickle's theorem $\tau_2(H) \le 12$ for $\Delta(H) \le 4$ \cite{ref4} (later improved to $\tau_2(H) \le 11$ by Dong \cite{ref9}) gave $\tau'_2(G) \le 12$ for subcubic graphs \cite[Corollary~2.3]{ref1}. Using specialized greedy and partial-extension reductions, Al Bazzal further established $\tau'_2(G) \le 11$ for claw-free subcubic graphs \cite[Theorem~2.5]{ref1}, $\tau'_2(G) \le 10$ for $2$-degenerate subcubic graphs \cite[Theorem~2.6]{ref1}, $\tau'_2(G) \le 9$ for subcubic series-parallel multigraphs of order at least $2$ \cite[Theorem~2.7]{ref1}, and $\tau'_2(G) \le 8$ for subcubic outerplanar graphs \cite[Theorem~2.8]{ref1}, alongside exact values for paths \cite[Corollary~1.4]{ref1}, cycles \cite[Corollary~2.1]{ref1}, and trees \cite[Theorem~2.1]{ref1}. On the basis of these results and the obstruction $\tau'_2(K_4) = 9$, Al Bazzal posed the following two conjectures \cite[Section~2]{ref1}.
+
+\begin{conjecture}[Al Bazzal {\cite[Conjecture~2.1]{ref1}}]
+If $G$ is a cubic graph, then $\tau'_2(G) \le 9$.
+\end{conjecture}
+
+\begin{conjecture}[Al Bazzal {\cite[Conjecture~2.2]{ref1}}]
+If $G$ is a cubic graph that does not contain $K_4$, then $\tau'_2(G) \le 8$.
+\end{conjecture}
+
+To describe our multigraph and forbidden-subgraph results precisely, recall the following standard classes. A graph $G$ is \emph{claw-free} (that is, induced-$K_{1, 3}$-free) if there do not exist a vertex $v$ and three pairwise distinct, pairwise non-adjacent neighbors $u_1, u_2, u_3 \in N_G(v)$. A graph $G$ is \emph{$K_4$-free} if there do not exist four vertices $v_0, v_1, v_2, v_3 \in V(G)$ that are pairwise adjacent (for a simple graph, containing a $K_4$ subgraph and containing an induced $K_4$ are identical). A graph $G$ is \emph{diamond-free} (that is, $(K_4 - e)$-free as a subgraph) if there do not exist vertices $w, z, u, v \in V(G)$ with $u \ne v$ such that $wz, wu, zu, wv, zv \in E(G)$. Finally, a \emph{loopless multigraph} is a triple $M = (V, E, \mathrm{inc})$ where $\mathrm{inc} : E \to \binom{V}{2}$ sends each edge $e \in E$ to its two distinct endpoints; for finite $E$, the multigraph degree of $v \in V$ is $d_M(v) = |\{e \in E : v \in \mathrm{inc}(e)\}|$. A \emph{$2$-tone edge $k$-coloring} of $M$ is a map $f : E \to \binom{[k]}{2}$ such that $f(e_1) \cap f(e_2) = \emptyset$ whenever $e_1 \ne e_2$ and $\mathrm{inc}(e_1) \cap \mathrm{inc}(e_2) \ne \emptyset$, and $f(e_1) \ne f(e_2)$ whenever $e_1 \ne e_2$ and some $e \in E$ satisfies $\mathrm{inc}(e) \cap \mathrm{inc}(e_1) \ne \emptyset$ and $\mathrm{inc}(e) \cap \mathrm{inc}(e_2) \ne \emptyset$ (note that in a multigraph this allows $e = e_1$ or $e = e_2$, which is automatically satisfied by disjointness when $e_1$ and $e_2$ are adjacent, including when $e_1$ and $e_2$ are parallel edges). The \emph{multigraph $2$-tone chromatic index} $\tau'_2(M)$ is the minimum such $k$ (and $0$ if none exists). Every simple graph $G$ defines a canonical loopless multigraph $M(G) = (V(G), E(G), \mathrm{id})$ with $\tau'_2(M(G)) = \tau'_2(G)$.
+
+\subsection{Statements of Main Results}
+
+We resolve Conjecture~1.1 in complete generality and prove Conjecture~1.2 for the class of all claw-free $K_4$-free subcubic graphs, together with a complete classification of the extremal claw-free case and of the finite connected cubic spectrum. All proofs in this paper are completely self-contained and free of computation or external theorem dependencies: in particular, Brooks's coloring theorem \cite{ref7}, the Petersen--Sch\"onberger $1$-factor theorem \cite{ref13,ref14} via Tutte's $1$-factor criterion \cite{ref16}, and the subcubic case of Shannon's multigraph edge-coloring theorem \cite{ref15} are all proved directly from first principles in Section~2.
+
+Our first main theorem settles Conjecture~1.1 and strengthens it simultaneously to finite loopless subcubic multigraphs (removing the series-parallel hypothesis of \cite[Theorem~2.7]{ref1}) and to arbitrary finite or infinite subcubic simple graphs (improving the upper bounds $12$, $11$, and $10$ of \cite[Corollary~2.3 and Theorems 2.5--2.6]{ref1} to the sharp constant $9$).
+
+\begin{theorem}[Subcubic multigraph and simple graph nine-coloring; resolution of Conjecture~2.1 of \cite{ref1}]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] Every finite loopless multigraph $M = (V, E, \mathrm{inc})$ satisfying $d_M(v) \le 3$ for all $v \in V$ obeys $\tau'_2(M) \le 9$.
+\item[\textup{(b)}] Every (finite or infinite) subcubic simple graph $G$ obeys $\tau'_2(G) \le 9$.
+\item[\textup{(c)}] In particular, every (finite or infinite) cubic simple graph $G$ obeys $\tau'_2(G) \le 9$, and if $V(G) \ne \emptyset$ then $6 \le \tau'_2(G) \le 9$.
+\end{enumerate}
+\end{theorem}
+
+Our second main theorem settles Conjecture~1.2 for all (finite or infinite) claw-free $K_4$-free subcubic simple graphs, lowering Al Bazzal's claw-free subcubic bound $\tau'_2(G) \le 11$ \cite[Theorem~2.5]{ref1} to the sharp value $8$. We emphasize the scope candidly: while every claw-free $K_4$-free subcubic (and in particular every claw-free $K_4$-free cubic) graph satisfies $\tau'_2(G) \le 8$, Conjecture~1.2 remains open for general non-claw-free $K_4$-free cubic graphs, where Theorem~1.3 guarantees $\tau'_2(G) \in \{6, 7, 8, 9\}$.
+
+\begin{theorem}[Claw-free $K_4$-free subcubic eight-coloring; claw-free case of Conjecture~2.2 of \cite{ref1}]
+Every (finite or infinite) subcubic simple graph $G$ that is both claw-free and $K_4$-free satisfies $\tau'_2(G) \le 8$.
+\end{theorem}
+
+Combining Theorems 1.3 and 1.4 with the exact evaluation $\tau'_2(K_4) = 9$ yields a clean structural dichotomy for claw-free subcubic graphs: $K_4$ (necessarily appearing as a connected component when $G$ is subcubic) is the unique obstruction to $2$-tone edge $8$-colorability among claw-free subcubic graphs.
+
+\begin{theorem}[Claw-free subcubic dichotomy]
+Let $G$ be a (finite or infinite) claw-free subcubic simple graph. Then $\tau'_2(G) = 9$ if and only if $G$ is not $K_4$-free (equivalently, $G$ contains a $K_4$ component). Otherwise $\tau'_2(G) \le 8$, and this bound is attained both by the diamond graph $K_4 - e$ and by an infinite family of connected cubic claw-free $K_4$-free graphs.
+\end{theorem}
+
+Specifically, for each integer $m \ge 2$, define the \emph{cubic diamond necklace} $D_m$ on vertex set $\mathbb{Z}_m \times \{0, 1, 2, 3\}$ by placing on each unit $\{i\} \times \{0, 1, 2, 3\}$ all edges except $\{(i, 0), (i, 3)\}$ and linking consecutive units by the edges $\{(i, 3), (i + 1 \bmod m, 0)\}$ for $i \in \mathbb{Z}_m$. Likewise, define the \emph{$m$-prism} $Y_m = C_m \mathbin{\square} K_2$ on $\{0, 1\} \times \mathbb{Z}_m$, the complete bipartite graph $K_{3, 3}$ on $\{0, 1\} \times \mathbb{Z}_3$, the $3$-dimensional hypercube $Q_3$ on $\{0, 1\}^3$, the Petersen graph $\mathrm{Pet}$ on $\{0, 1\} \times \mathbb{Z}_5$, and the $10$-vertex cubic graph $G_{\mathrm{AB}}$ of Al Bazzal \cite[Figure~2]{ref1} (discovered in experiments of Olivier Togni cited in the acknowledgment of \cite{ref1}) on $\{0, 1, \ldots, 9\}$ with triangles $\{0, 1, 2\}$ and $\{7, 8, 9\}$, claw $\{63, 64, 65\}$, and linking edges $\{03, 37, 14, 48, 25, 59\}$.
+
+\begin{theorem}[Exact benchmark evaluations and finite connected cubic spectrum]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] $\tau'_2(K_4) = 9$, and $K_4$ is cubic.
+\item[\textup{(b)}] $\tau'_2(K_4 - e) = 8$, where $K_4 - e$ is subcubic, claw-free, and $K_4$-free.
+\item[\textup{(c)}] For every integer $m \ge 2$, the diamond necklace $D_m$ is connected, cubic, claw-free, and $K_4$-free, and satisfies $\tau'_2(D_m) = 8$.
+\item[\textup{(d)}] The $10$-vertex graph $G_{\mathrm{AB}}$ is connected, cubic, diamond-free (hence $K_4$-free), and not claw-free, and satisfies $\tau'_2(G_{\mathrm{AB}}) = 8$.
+\item[\textup{(e)}] The triangular prism $Y_3$ is connected and cubic, and satisfies $\tau'_2(Y_3) = 7$.
+\item[\textup{(f)}] The graphs $K_{3, 3}$, $Q_3$, and $\mathrm{Pet}$ are connected and cubic, and satisfy $\tau'_2(K_{3, 3}) = \tau'_2(Q_3) = \tau'_2(\mathrm{Pet}) = 6$.
+\item[\textup{(g)}] For a natural number $k$, there exists a finite connected cubic simple graph $G$ with $\tau'_2(G) = k$ if and only if $k \in \{6, 7, 8, 9\}$.
+\end{enumerate}
+\end{theorem}
+
+In addition, Section~2.1 records a suite of foundational identities and bounds: line-graph equivalence $\tau'_t(G) = \tau_t(L(G))$ and $\tau'_2(G) = \tau_2(L(G))$, monotonicity under subgraph embeddings, exact behavior under disjoint unions $\tau'_2(G \sqcup H) = \max(\tau'_2(G), \tau'_2(H))$, the degree lower bound $\tau'_2(G) \ge 2\Delta(G)$, a general induced-matching multiplicity lower bound, and the subadditivity inequality $\tau'_2(G) \le p + q$ from a proper $p$-edge-coloring and a strong $q$-edge-coloring.
+
+\subsection{Proof Overview}
+
+The proof of Theorem~1.3(a) proceeds by strong induction on $|E(M)|$. Working in the class of finite loopless subcubic multigraphs makes the induction closed under edge deletion and local contractions. A minimum-edge counterexample is easily seen to be connected on its active vertices, bridgeless, simple (a parallel pair with $|E| \ge 4$ is removed and recolored inside a residual set of at least $5$ colors using a small forbidden-family lemma), and not $K_4$. Moreover, it contains neither a diamond nor a triangle: contracting a diamond of four vertices to a single edge between its two boundary neighbors allows a direct $9$-color reconstruction (Lemma~3.4), while contracting a triangle to a single vertex of degree at most $3$ leaves a $3$-element residual color set that is matched to the three triangle edges by a $3 \times 3$ Hall-type argument (Lemma~3.5).
+
+What remains is a finite connected bridgeless \emph{triangle-free} simple graph $G$ with $d_G(v) \in \{2, 3\}$ for all $v$. If the set $S_2$ of degree-$2$ vertices is non-empty, we double $G$ into two copies joined by the matching $\{(0, v)(1, v) : v \in S_2\}$; the resulting graph is finite, simple, cubic, triangle-free, and has at most one bridge (none if $|S_2| \ge 2$, and a single bridge if $|S_2| = 1$). By the Petersen--Sch\"onberger theorem (Theorem~2.5), this cubic graph decomposes into a $1$-factor $M_1$ and a complementary $2$-factor $F$, every cycle of which has length $k \ge 4$ by triangle-freeness. We reserve a single hub color $0 \in [9]$ for $M_1$, coloring each matching edge $m \in M_1$ with $\{0, c(m)\}$ where $c : M_1 \to \{1, \ldots, 8\}$ is constructed via Brooks's theorem ($d = 8$) on the auxiliary graph $H$ on $M_1$ joining matching edges at $F$-distance $1$ or $2$. Since $\Delta(H) \le 8$, the only obstruction to a proper $8$-coloring of $H$ is a $K_9$ component, where we identify two non-$F$-adjacent vertices and verify by degree counting that they produce at most one $F$-distance-$2$ collision on any cycle of $F$, and only on cycles of length $k \ge 5$. Each cycle $C = (v_0, \ldots, v_{k-1})$ of $F$ is then colored sequentially inside the $6$-element windows $W_i = \{1, \ldots, 8\} \setminus \{c(m(v_i)), c(m(v_{i+1}))\}$, avoiding all distance-$2$ conflicts across $M_1$ by tracking the \emph{reserve colors} $r_i = c(m(v_{i+2})) \in W_i \setminus W_{i+1}$ (Lemma~3.2): placing $r_i$ into $f(v_i v_{i+1})$ prevents $f(v_i v_{i+1})$ from lying wholly in $W_{i+1}$, preserving at least $5$ available colors for the next cycle edge while simultaneously keeping $f(v_i v_{i+1})$ distinct from $f(v_{i+1} v_{i+2})$ and $f(v_{i-1} v_i)$.
+
+The proof of Theorem~1.4 uses a completely different structural mechanism tailored to claw-free $K_4$-free subcubic graphs, proceeding by strong induction on $|V(G)|$. After reducing isolated vertices, pendant edges, and adjacent pairs of degree-$2$ vertices, any diamond $(w, z; u, v)$ with $d_G(u) = d_G(v) = 3$ is \emph{smoothed} by deleting $\{w, z\}$ and inserting the edge $uv$ (not already present since $G$ is $K_4$-free). The smoothed graph $G'$ stays subcubic, claw-free, and $K_4$-free, and in any $2$-tone edge $8$-coloring of $G'$ the two boundary edges $uu'$ and $vv'$ receive distinct $2$-sets (because the new edge $uv$ puts them at distance $2$ in $L(G')$); Lemma~4.1 lifts every such coloring back across the five diamond edges in both the disjoint ($e_u \cap e_v = \emptyset$) and single-overlap ($|e_u \cap e_v| = 1$) regimes. In the base case, $G$ is also diamond-free, so its triangles are pairwise vertex-disjoint and every degree-$3$ vertex belongs to a unique triangle, while every non-triangle vertex has degree $2$ and has both neighbors in triangles. Contracting each triangle to a vertex yields a loopless subcubic multigraph on the non-triangle edges $E_0$, which admits a proper $4$-edge-coloring $\alpha : E_0 \to \{0, 1, 2, 3\}$ by Corollary~2.6. Splitting $[8]$ into low colors $\{0, 1, 2, 3\}$ and high colors $\{4, 5, 6, 7\}$, we assign each non-triangle edge $e$ the pair $\{\ell(e), 4 + \alpha(e)\}$ where the \emph{leader bit} $\ell(e) \in \{0, 1\}$ is $1$ on exactly one edge of each $2$-edge path through a non-triangle degree-$2$ vertex and $0$ on all other edges of $E_0$. Thus any non-triangle edge with $\ell(e) = 1$ has its sole adjacent non-triangle edge containing $0$. We then fill the triangles one by one using low colors strictly inside $\{1, 2, 3, 4 + q\}$ (where $q \in [4]$ is the Shannon color missing at the triangle), which never contain $0$ and therefore never collide with distance-$2$ edges across any $\ell = 1$ leg (Lemma~4.2 and Proposition~4.3).
+
+\section{Foundational Properties, Compactness, and Factoring Theorems}
+
+\subsection{Line-Graph Equivalence, Monotonicity, and Elementary Bounds}
+
+We first verify that our walk-based definitions agree with the line-graph formulation and record basic functorial properties and general bounds.
+
+\begin{proposition}[Line-graph equivalence, monotonicity, and disjoint unions]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] For every graph $G$ and integer $t \ge 0$, a map $f : E(G) \to 2^{[k]}$ is a $t$-tone edge $k$-coloring of $G$ if and only if $f$ is a $t$-tone vertex $k$-coloring of $L(G)$; hence $\tau'_t(G) = \tau_t(L(G))$.
+\item[\textup{(b)}] For every graph $G$, integer $k \ge 0$, and map $f : E(G) \to 2^{[k]}$, $f$ satisfies (1) with $|f(e)| = 2$ for all $e \in E(G)$ if and only if $f$ is a $2$-tone vertex $k$-coloring of $L(G)$; hence $\tau'_2(G) = \tau'_t(G)\big|_{t=2} = \tau_2(L(G))$.
+\item[\textup{(c)}] If $\phi : V(H) \to V(G)$ is an injective graph homomorphism (that is, $uv \in E(H)$ implies $\phi(u)\phi(v) \in E(G)$) and $G$ admits a $2$-tone edge $k$-coloring for some $k$, then $\tau'_2(H) \le \tau'_2(G)$.
+\item[\textup{(d)}] If $G$ and $H$ are graphs that admit $2$-tone edge colorings with finitely many colors (in particular, if $G$ and $H$ are subcubic), then their disjoint union $G \sqcup H$ on $V(G) \sqcup V(H)$ satisfies $\tau'_2(G \sqcup H) = \max(\tau'_2(G), \tau'_2(H))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By definition, $E(G) = V(L(G))$, and two distinct edges of $G$ are adjacent in $L(G)$ precisely when they share an endpoint, so walks of length $r$ in $L(G)$ between $e_1$ and $e_2$ are identical in the two definitions. Taking the infimum over $k$ yields $\tau'_t(G) = \tau_t(L(G))$.
+
+(b) Suppose $f$ satisfies $|f(e)| = 2$ for all $e \in E(G)$ and (1). Let $e_1 \ne e_2$ in $E(G)$ be joined by a walk of length $r \in \{1, 2\}$ in $L(G)$. If $r = 1$, then $e_1$ and $e_2$ are adjacent in $L(G)$, so $f(e_1) \cap f(e_2) = \emptyset$ by (1)(i) and $|f(e_1) \cap f(e_2)| = 0 < 1$. If $r = 2$, the walk has the form $(e_1, e, e_2)$ with $e \in E(G)$ adjacent in $L(G)$ to both $e_1$ and $e_2$, so $e \cap e_1 \ne \emptyset$ and $e \cap e_2 \ne \emptyset$; by (1)(ii), $f(e_1) \ne f(e_2)$, and since $|f(e_1)| = |f(e_2)| = 2$, this forces $|f(e_1) \cap f(e_2)| \le 1 < 2$. Conversely, suppose $f$ is a $2$-tone vertex $k$-coloring of $L(G)$. For distinct $e_1, e_2 \in E(G)$ with $e_1 \cap e_2 \ne \emptyset$, there is a walk of length $1$ in $L(G)$ from $e_1$ to $e_2$, so $|f(e_1) \cap f(e_2)| < 1$, giving (1)(i). For distinct $e_1, e_2 \in E(G)$ both meeting some $e \in E(G)$, if $e = e_1$ or $e = e_2$ then $e_1 \cap e_2 \ne \emptyset$ so $f(e_1) \cap f(e_2) = \emptyset$ and hence $f(e_1) \ne f(e_2)$ (as $|f(e_1)| = 2$), whereas if $e \notin \{e_1, e_2\}$ then $(e_1, e, e_2)$ is a walk of length $2$ in $L(G)$, giving $|f(e_1) \cap f(e_2)| < 2$ and hence $f(e_1) \ne f(e_2)$. Taking the least $k$ gives $\tau'_2(G) = \tau_2(L(G))$.
+
+(c) Let $k = \tau'_2(G)$ and fix a $2$-tone edge $k$-coloring $f$ of $G$. Define $\tilde{f}(uv) = f(\phi(u)\phi(v))$ for every $uv \in E(H)$. Since $\phi$ is injective, distinct edges of $H$ map to distinct edges of $G$, sharing a vertex $w$ in $H$ implies sharing $\phi(w)$ in $G$, and meeting a common edge $e$ in $H$ implies meeting its image in $G$. Thus $\tilde{f}$ is a $2$-tone edge $k$-coloring of $H$, and $\tau'_2(H) \le k$.
+
+(d) Let $m = \max(\tau'_2(G), \tau'_2(H))$. The canonical inclusions $G \hookrightarrow G \sqcup H$ and $H \hookrightarrow G \sqcup H$ are injective homomorphisms. Given a $2$-tone edge $\tau'_2(G)$-coloring $f_G$ of $G$ and a $2$-tone edge $\tau'_2(H)$-coloring $f_H$ of $H$, view both as taking values in $\binom{[m]}{2}$ via the inclusions $[\tau'_2(G)] \subseteq [m]$ and $[\tau'_2(H)] \subseteq [m]$, and define $f$ on $E(G \sqcup H) = E(G) \sqcup E(H)$ to agree with $f_G$ on $E(G)$ and with $f_H$ on $E(H)$. No edge of $G \sqcup H$ joins $V(G)$ to $V(H)$, so two edges of $G \sqcup H$ sharing a vertex or both meeting a third edge belong to the same summand, where (1) holds. Thus $f$ is a $2$-tone edge $m$-coloring of $G \sqcup H$, showing both that $\tau'_2(G \sqcup H) \le m$ and that $G \sqcup H$ is finitely colorable; applying (c) to both inclusions yields $\tau'_2(G) \le \tau'_2(G \sqcup H)$ and $\tau'_2(H) \le \tau'_2(G \sqcup H)$, hence $\tau'_2(G \sqcup H) = m$.
+\end{proof}
+
+For a finite graph $G$, recall that a subset $I \subseteq E(G)$ is an \emph{induced matching} if no two distinct edges of $I$ share an endpoint or both meet a common third edge of $G$ (that is, $I$ is an independent set in the square $L(G)^2$ of the line graph).
+
+\begin{proposition}[Degree lower bound, matching-multiplicity lower bound, and proper-plus-strong upper bound]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] Every finite graph $G$ satisfies $2\Delta(G) \le \tau'_2(G)$.
+\item[\textup{(b)}] Let $G$ be a finite graph, let $r, k \ge 0$ be integers, and suppose that every induced matching $I \subseteq E(G)$ has $|I| \le r$. If $2|E(G)| > r k (k - 1)$, then $k < \tau'_2(G)$.
+\item[\textup{(c)}] For any (finite or infinite) graph $G$, if $G$ admits a proper $p$-edge-coloring $c_1 : E(G) \to [p]$ and a strong $q$-edge-coloring $c_2 : E(G) \to [q]$, then $\tau'_2(G) \le p + q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Note first that every finite graph $G$ admits a $2$-tone edge $(2|E(G)|)$-coloring by assigning pairwise disjoint $2$-subsets of $[2|E(G)|]$ to the edges of $G$, so $\tau'_2(G)$ is realized by an actual $2$-tone edge $k_0$-coloring $f$ with $k_0 = \tau'_2(G)$.
+
+(a) If $E(G) = \emptyset$, then $\Delta(G) = 0 \le \tau'_2(G)$. Otherwise choose $v \in V(G)$ with $d_G(v) = \Delta(G)$. The sets $f(vu)$ for $u \in N_G(v)$ are $d_G(v)$ pairwise disjoint $2$-element subsets of $[k_0]$, so
+
+\begin{equation}
+2\Delta(G) = \sum_{u \in N_G(v)} |f(vu)| = \left|\bigcup_{u \in N_G(v)} f(vu)\right| \le k_0 = \tau'_2(G). \tag{2}
+\end{equation}
+(b) Suppose for contradiction that $k_0 = \tau'_2(G) \le k$, so $G$ admits a $2$-tone edge $k$-coloring $f : E(G) \to \binom{[k]}{2}$ (note that if $k \le 1$ then $k(k - 1) = 0$, so $2|E(G)| > 0$ implies there is an edge $e$ with $|f(e)| = 2 \le k$, already impossible). For each $A \in \binom{[k]}{2}$, the fiber $I_A = \{e \in E(G) : f(e) = A\}$ is an induced matching: two distinct edges in $I_A$ share the same $2$-color set $A$, so they can neither share a vertex (by (1)(i)) nor both meet a third edge (by (1)(ii)). By hypothesis, $|I_A| \le r$ for every $A \in \binom{[k]}{2}$. Summing over all $\binom{k}{2} = k(k - 1)/2$ pairs $A$ gives
+
+\begin{equation*}
+2|E(G)| = 2 \sum_{A \in \binom{[k]}{2}} |I_A| \le 2 r \binom{k}{2} = r k (k - 1),
+\end{equation*}
+contradicting $2|E(G)| > r k (k - 1)$.
+
+(c) Define $f : E(G) \to \binom{[p + q]}{2}$ by $f(e) = \{c_1(e), p + c_2(e)\}$. Since $c_1(e) < p \le p + c_2(e) < p + q$, each $f(e)$ has cardinality $2$. If $e_1 \ne e_2$ share an endpoint, then $c_1(e_1) \ne c_1(e_2)$ (properness of $c_1$) and $c_2(e_1) \ne c_2(e_2)$ (properness of $c_2$), while $\{c_1(e_1), c_1(e_2)\} \subseteq [p]$ is disjoint from $\{p + c_2(e_1), p + c_2(e_2)\} \subseteq [p + q] \setminus [p]$, so $f(e_1) \cap f(e_2) = \emptyset$. If $e_1 \ne e_2$ both meet some $e \in E(G)$, then $c_2(e_1) \ne c_2(e_2)$ by the strong coloring property of $c_2$, so $p + c_2(e_1) \in f(e_1) \setminus f(e_2)$ and $f(e_1) \ne f(e_2)$. Hence $\tau'_2(G) \le p + q$.
+\end{proof}
+
+\subsection{Compactness for Finite-Palette Two-Tone Edge Colorings}
+
+To lift finite upper bounds to graphs on arbitrary vertex sets without cardinality restrictions, we prove a self-contained compactness principle using Zorn's lemma (equivalent to the axiom of choice).
+
+\begin{lemma}[Compactness for $2$-tone edge $k$-colorings]
+Let $G = (V, E)$ be any simple graph and $k \ge 0$ a fixed integer. Suppose that for every finite subset $S \subseteq V$, the induced subgraph $G[S]$ admits a $2$-tone edge $k$-coloring. Then $G$ admits a $2$-tone edge $k$-coloring.
+\end{lemma}
+
+\begin{proof}
+Call a pair $(D, g)$ with $D \subseteq E$ and $g : D \to \binom{[k]}{2}$ \emph{finitely extendable} if for every finite subset $S \subseteq V$ there exists a $2$-tone edge $k$-coloring $h$ of $G[S]$ such that $h(e) = g(e)$ for every $e \in D \cap E(G[S])$. Order the set $\mathcal{P}$ of all finitely extendable pairs by extension: $(D_1, g_1) \preceq (D_2, g_2)$ if $D_1 \subseteq D_2$ and $g_2|_{D_1} = g_1$.
+
+By hypothesis, $(\emptyset, \emptyset) \in \mathcal{P}$. Let $\mathcal{C} \subseteq \mathcal{P}$ be any chain; if $\mathcal{C} = \emptyset$, then $(\emptyset, \emptyset)$ is an upper bound. Otherwise set $D_* = \bigcup_{(D, g) \in \mathcal{C}} D$ and define $g_* : D_* \to \binom{[k]}{2}$ by $g_*(e) = g(e)$ whenever $e \in D$ with $(D, g) \in \mathcal{C}$ (well-defined because $\mathcal{C}$ is totally ordered). For any finite set $S \subseteq V$, the set $D_* \cap E(G[S])$ is finite because $|E(G[S])| \le \binom{|S|}{2} < \infty$; since $\mathcal{C}$ is a non-empty chain, there exists a single $(D, g) \in \mathcal{C}$ containing all elements of $D_* \cap E(G[S])$, so the witness $h$ for $(D, g)$ on $S$ also agrees with $g_*$ on $D_* \cap E(G[S])$. Hence $(D_*, g_*) \in \mathcal{P}$ is an upper bound for $\mathcal{C}$.
+
+By Zorn's lemma, $\mathcal{P}$ possesses a maximal element $(D_0, g_0)$. We claim $D_0 = E$. Suppose instead that some edge $e_0 = u_0 v_0 \in E \setminus D_0$ exists. For each of the finitely many sets $A \in \binom{[k]}{2}$, define $g_A$ on $D_0 \cup \{e_0\}$ by extending $g_0$ with $g_A(e_0) = A$. By maximality of $(D_0, g_0)$, the pair $(D_0 \cup \{e_0\}, g_A)$ is not finitely extendable, so there is a finite subset $S_A \subseteq V$ admitting no $2$-tone edge $k$-coloring of $G[S_A]$ extending $g_A$. Consider the finite union
+
+\begin{equation*}
+S = \{u_0, v_0\} \cup \bigcup_{A \in \binom{[k]}{2}} S_A.
+\end{equation*}
+Because $(D_0, g_0) \in \mathcal{P}$, there exists a $2$-tone edge $k$-coloring $h$ of $G[S]$ agreeing with $g_0$ on $D_0 \cap E(G[S])$. Let $A = h(e_0) \in \binom{[k]}{2}$ (using $e_0 \in E(G[S])$). Restricting $h$ to $G[S_A]$ yields a $2$-tone edge $k$-coloring of $G[S_A]$ agreeing with $g_A$ on $(D_0 \cup \{e_0\}) \cap E(G[S_A])$, contradicting the choice of $S_A$. Therefore $D_0 = E$.
+
+Finally, $g_0 : E \to \binom{[k]}{2}$ is a $2$-tone edge $k$-coloring of $G$: for any two distinct edges $e_1, e_2 \in E$ sharing a vertex, apply finite extendability to $S = e_1 \cup e_2$ ($|S| = 3$) to get $g_0(e_1) \cap g_0(e_2) = \emptyset$; for any distinct $e_1, e_2 \in E$ both meeting $e \in E$, apply finite extendability to $S = e_1 \cup e \cup e_2$ ($|S| \le 4$) to get $g_0(e_1) \ne g_0(e_2)$.
+\end{proof}
+
+\subsection{Self-Contained Proofs of Brooks's, Petersen's, and Shannon's Theorems}
+
+We establish from scratch the three classical graph-coloring and graph-factoring theorems used in Sections~3 and 4: Brooks's theorem \cite{ref7} for every maximum degree $d \ge 3$, the Petersen--Sch\"onberger $1$-factor theorem \cite{ref13,ref14} via Tutte's barrier theorem \cite{ref16}, and the subcubic case of Shannon's multigraph edge-coloring theorem \cite{ref15}.
+
+First observe a standard greedy ordering lemma: if $H$ is a finite connected graph with $\Delta(H) \le d$ ($d \ge 1$) and some root vertex $r \in V(H)$ is pre-usable in the sense that either (i) $d_H(r) < d$, or (ii) $r$ has two distinct neighbors $x, y \in N_H(r)$ pre-assigned the \emph{same} color $0 \in [d]$ such that $x y \notin E(H)$ and $H - \{x, y\}$ is connected, then $H$ is properly $d$-colorable. Indeed, order $V(H)$ (in case (i)) or $V(H) \setminus \{x, y\}$ (in case (ii)) by decreasing distance from $r$ in the connected graph $H$ or $H - \{x, y\}$. Each vertex $u \ne r$ has at least one neighbor in $H$ (respectively $H - \{x, y\}$) strictly closer to $r$ and thus still uncolored when $u$ is processed, leaving at most $d_H(u) - 1 \le d - 1$ colored neighbors and at least one free color in $[d]$. When $r$ is reached last, in case (i) $r$ has $d_H(r) \le d - 1$ neighbors so a free color remains; in case (ii) $r$ has at most $d$ neighbors of which two ($x$ and $y$) share color $0$, so at most $d - 1$ distinct colors appear on $N_H(r)$ and a free color in $[d]$ remains for $r$.
+
+\begin{theorem}[Brooks \cite{ref7}]
+Let $d \ge 3$ be an integer and let $H$ be a finite connected simple graph with $\Delta(H) \le d$. If $H$ is not a complete graph (that is, there exist distinct $a, b \in V(H)$ with $ab \notin E(H)$), then $H$ admits a proper $d$-vertex-coloring $c : V(H) \to [d]$.
+\end{theorem}
+
+\begin{proof}
+Proceed by strong induction on $n = |V(H)|$. Since $H$ has a non-edge, $n \ge 3$. If some vertex $r$ has $d_H(r) < d$, apply case (i) of the greedy ordering lemma above. Assume henceforth that $H$ is $d$-regular, so $n \ge d + 1 \ge 4$ (and in fact $n \ge d + 2$ since $H$ is not $K_{d+1}$).
+
+\emph{Case 1: $H$ has a cut-vertex $v$.} Partition $V(H) \setminus \{v\} = A \sqcup B$ into non-empty sets with no edges between $A$ and $B$ (taking $A$ to be one connected component of $H - v$ and $B$ the union of the rest). Because $H$ is connected, every walk in $H$ from a vertex of $A$ to $v$ avoids $B$, so $H_1 = H[A \cup \{v\}]$ is connected and $v$ has at least one neighbor in $B$; therefore $d_{H_1}(v) < d_H(v) = d$, and $\Delta(H_1) \le d$, giving a proper $d$-coloring $c_1$ of $H_1$ by case (i) of the greedy lemma. Symmetrically, $H_2 = H[B \cup \{v\}]$ is connected with $d_{H_2}(v) < d$, giving a proper $d$-coloring $c_2$ of $H_2$. Composing $c_2$ with the transposition in $[d]$ swapping $c_2(v)$ and $c_1(v)$ ensures $c_2(v) = c_1(v)$; gluing $c_1$ on $A \cup \{v\}$ and the permuted $c_2$ on $B \cup \{v\}$ yields a proper $d$-coloring of $H$.
+
+\emph{Case 2: $H$ is $3$-connected} (that is, $H - \{x, y\}$ is connected for every pair of distinct $x, y \in V(H)$). Since $H$ is connected and not complete, there exists a shortest path $(x, r, y)$ of length $2$, so $x, y \in N_H(r)$ are distinct and $xy \notin E(H)$. Because $H - \{x, y\}$ is connected, case (ii) of the greedy ordering lemma produces a proper $d$-coloring of $H$.
+
+\emph{Case 3: $H$ is $2$-connected but not $3$-connected.} Thus $H - z$ is connected for every $z \in V(H)$, and there exist distinct $u, w \in V(H)$ such that $H - \{u, w\}$ is disconnected. Put $H' = H - u$, which is connected, and partition $V(H') \setminus \{w\} = C_1 \sqcup C_2$ into non-empty sets with no edges between $C_1$ and $C_2$ (taking $C_1$ to be one component of $H - \{u, w\}$ and $C_2$ the union of the remaining components). For each $i \in \{1, 2\}$, the induced subgraph $G_i = H'[C_i \cup \{w\}]$ is connected (as every walk in $H'$ from $C_i$ to $w$ avoids $C_{3-i}$), and $C_i \cap N_H(u) \ne \emptyset$ (as $H - w$ is connected and no edge of $H - w$ joins $C_i$ directly to $C_{3-i}$). Select $x_i \in C_i \cap N_H(u)$ with $G_i - x_i$ connected as follows: if $G_i - x$ is connected for every $x \in C_i$, pick any $x_i \in C_i \cap N_H(u)$; otherwise, among all $z \in C_i$ for which $G_i - z$ is disconnected and all connected components $K$ of $G_i - z$ not containing $w$, choose $(z_*, K)$ minimizing $|K|$. Then $K \subseteq C_i$, every $x \in K$ satisfies that $G_i - x$ is connected (if $G_i - x$ were disconnected, any component $K'$ of $G_i - x$ not containing $w$ would also exclude $z_*$, because $z_*$ is adjacent in $G_i - K$ to the component of $G_i - z_*$ containing $w$, forcing $K' \subseteq K \setminus \{x\}$ and contradicting minimality of $|K|$), and $K \cap N_H(u) \ne \emptyset$ (in $H - z_*$, no edge joins $K$ to $V(H) \setminus (K \cup \{z_*, u\})$, yet $H - z_*$ is connected and contains $w \notin K \cup \{z_*\}$); pick any $x_i \in K \cap N_H(u)$.
+
+This gives $x_1 \in C_1 \cap N_H(u)$ and $x_2 \in C_2 \cap N_H(u)$ such that both $G_1 - x_1$ and $G_2 - x_2$ are connected and contain $w$. Consequently, their union $H' - \{x_1, x_2\} = (G_1 - x_1) \cup (G_2 - x_2)$ is connected and has size $n - 3 \ge 1$. Moreover, $d_H(u) = d \ge 3$, so $u$ has a third neighbor $z \in N_H(u) \setminus \{x_1, x_2\} \subseteq V(H' - \{x_1, x_2\})$, which attaches $u$ to $H' - \{x_1, x_2\}$ and shows that $H - \{x_1, x_2\}$ is connected. Finally, $x_1 \in C_1$ and $x_2 \in C_2$ are distinct and non-adjacent in $H$ (as there are no edges between $C_1$ and $C_2$). Applying case (ii) of the greedy ordering lemma with root $r = u$ and pair $\{x_1, x_2\}$ yields a proper $d$-coloring of $H$.
+\end{proof}
+
+We next prove the Petersen--Sch\"onberger theorem \cite{ref13,ref14} via a self-contained proof of Tutte's $1$-factor theorem \cite{ref16}. For a finite graph $G$ and $S \subseteq V(G)$, write $o(G - S)$ for the number of connected components of $G - S$ having odd cardinality. A \emph{$1$-factor} (or \emph{perfect matching}) of $G$ is a spanning $1$-regular subgraph $M \subseteq G$.
+
+\begin{theorem}[Tutte \cite{ref16}; Petersen \cite{ref13} and Sch\"onberger \cite{ref14}]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] A finite simple graph $G$ admits a $1$-factor if and only if $o(G - S) \le |S|$ for every subset $S \subseteq V(G)$.
+\item[\textup{(b)}] Every finite cubic simple graph $G$ having at most one bridge admits a $1$-factor.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The necessity of $o(G - S) \le |S|$ is immediate (each odd component of $G - S$ must send at least one matching edge to $S$), and we need only sufficiency. Suppose for contradiction that there exists a finite graph $G$ on a vertex set $V$ of size $n$ satisfying $o(G - S) \le |S|$ for all $S \subseteq V$ (taking $S = \emptyset$ shows that $n$ is even), yet having no $1$-factor. Among all spanning supergraphs $H \supseteq G$ on $V$ having no $1$-factor, choose $H$ with $|E(H)|$ maximum. Since adding edges can only merge components of $G - S$ (merging two odd components produces an even component, while merging an even component preserves parity), one has $o(H - S) \le o(G - S) \le |S|$ for every $S \subseteq V$. By maximality of $H$, for every pair of distinct non-adjacent vertices $a, b \in V$, the graph $H + ab$ possesses a $1$-factor, which necessarily contains $ab$; hence $H - \{a, b\}$ possesses a $1$-factor.
+
+Let $U = \{v \in V : d_H(v) = n - 1\}$ be the set of universal vertices of $H$. We distinguish two cases.
+
+\emph{Subcase 1:} Every connected component of $H - U$ is a complete graph. Since $o(H - U) \le |U|$ and $|U| + |V \setminus U| = n$ is even, $|U| - o(H - U)$ is a non-negative even integer. Pair off each even clique component of $H - U$ internally; in each of the $o(H - U)$ odd clique components $C$, pick one vertex $v_C \in C$, match $v_C$ to a distinct vertex of $U$, and pair off the even clique $C \setminus \{v_C\}$ internally; finally, pair off the remaining even number $|U| - o(H - U)$ of vertices of $U$ internally (all vertices of $U$ are pairwise adjacent). This constructs a $1$-factor of $H$, a contradiction.
+
+\emph{Subcase 2:} Some connected component of $H - U$ is not complete. Then that component contains a shortest path $(a, b, c)$ of length $2$, so $ab, bc \in E(H)$, $ac \notin E(H)$, and $b \notin U$. Since $b \notin U$, there exists $d \in V \setminus \{b\}$ with $bd \notin E(H)$ (note $d \notin \{a, c\}$ because $ab, bc \in E(H)$, so $a, b, c, d$ are four distinct vertices). By maximality of $H$, there exists a $1$-factor $M_1$ of $H - \{a, c\}$ and a $1$-factor $M_2$ of $H - \{b, d\}$. View $M_1$ and $M_2$ as edge sets in $H$ and form the symmetric difference $J = M_1 \triangle M_2$. In $J$:
+
+\begin{itemize}
+\item each of $a, c$ has degree $1$ (covered by $M_2$ and uncovered by $M_1$);
+\item each of $b, d$ has degree $1$ (covered by $M_1$ and uncovered by $M_2$);
+\item every $v \in V \setminus \{a, b, c, d\}$ has degree $0$ or $2$ (one edge each from $M_1$ and $M_2$, cancelling if equal).
+\end{itemize}
+Therefore the connected components of $J$ consist of even alternating cycles, isolated vertices, and two vertex-disjoint alternating paths pairing the four degree-$1$ vertices $\{a, b, c, d\}$. Consider the alternating path $P$ starting at $c$, whose first edge lies in $M_2$:
+
+\begin{itemize}
+\item If $P$ ends at $a$, then $P$ avoids $\{b, d\}$ and begins and ends with edges of $M_2$; replacing $M_1 \cap E(P)$ by $M_2 \cap E(P)$ in $M_1$ preserves degree $1$ at every internal vertex of $P$ and covers both $a$ and $c$, producing a $1$-factor of $H$.
+\item If $P$ ends at $b$, then $P$ avoids $\{a, d\}$, begins in $M_2$, and ends in $M_1$; replacing $M_1 \cap E(P)$ by $M_2 \cap E(P)$ in $M_1$ uncovers $b$, covers $c$, and leaves $a$ uncovered, yielding a $1$-factor of $H - \{a, b\}$, whose union with $ab \in E(H)$ is a $1$-factor of $H$.
+\item If $P$ ends at $d$, then $P$ avoids $\{a, b\}$, begins in $M_2$, and ends in $M_1$; replacing $M_2 \cap E(P)$ by $M_1 \cap E(P)$ in $M_2$ uncovers $c$, covers $d$, and leaves $b$ uncovered, yielding a $1$-factor of $H - \{b, c\}$, whose union with $bc \in E(H)$ is a $1$-factor of $H$.
+\end{itemize}
+Each possibility contradicts the choice of $H$, completing the proof of (a).
+
+(b) Let $G$ be a finite cubic graph with at most one bridge, and let $S \subseteq V(G)$ be arbitrary. For each odd connected component $C$ of $G - S$, write $e_G(S, C)$ for the number of edges of $G$ with one endpoint in $S$ and one in $C$. Summing degrees over $v \in C$ gives
+
+\begin{equation}
+3|C| = \sum_{v \in C} d_G(v) = 2|E(G[C])| + e_G(S, C). \tag{3}
+\end{equation}
+Since $|C|$ is odd and $2|E(G[C])|$ is even, $e_G(S, C)$ is an odd positive integer, so either $e_G(S, C) = 1$ or $e_G(S, C) \ge 3$. Whenever $e_G(S, C) = 1$, the unique edge $e_C$ between $S$ and $C$ is a bridge of $G$ (deleting $e_C$ destroys all edges between $C$ and $V(G) \setminus C$), and distinct odd components $C \ne C'$ with $e_G(S, C) = e_G(S, C') = 1$ determine distinct bridges $e_C \ne e_{C'}$ (as their endpoints in $V(G) \setminus S$ lie in disjoint sets $C$ and $C'$). Because $G$ has at most one bridge, at most one odd component $C$ of $G - S$ has $e_G(S, C) = 1$, and all remaining odd components satisfy $e_G(S, C) \ge 3$. Consequently,
+
+\begin{equation}
+3\,o(G - S) - 2 \le \sum_{C \text{ odd}} e_G(S, C) \le \sum_{u \in S} d_G(u) = 3|S|. \tag{4}
+\end{equation}
+Since $o(G - S)$ and $|S|$ are integers, $3\,o(G - S) \le 3|S| + 2$ implies $o(G - S) \le |S|$. By part (a), $G$ admits a $1$-factor.
+\end{proof}
+
+\begin{corollary}[Subcubic case of Shannon's theorem \cite{ref15}]
+Let $M = (V, E, \mathrm{inc})$ be a finite loopless multigraph with $d_M(v) \le 3$ for every $v \in V$. Then there exists a proper $4$-edge-coloring $\alpha : E \to [4]$, meaning $\alpha(e_1) \ne \alpha(e_2)$ for all distinct $e_1, e_2 \in E$ with $\mathrm{inc}(e_1) \cap \mathrm{inc}(e_2) \ne \emptyset$.
+\end{corollary}
+
+\begin{proof}
+Form the simple line graph $L = L(M)$ on vertex set $E$, joining distinct $e_1, e_2 \in E$ whenever $\mathrm{inc}(e_1) \cap \mathrm{inc}(e_2) \ne \emptyset$. For any $e \in E$ with $\mathrm{inc}(e) = \{u, v\}$, every neighbor of $e$ in $L$ belongs to $(E_M(u) \setminus \{e\}) \cup (E_M(v) \setminus \{e\})$, where $E_M(x) = \{e' \in E : x \in \mathrm{inc}(e')\}$ has size $d_M(x) \le 3$; hence $d_L(e) \le (3 - 1) + (3 - 1) = 4$, so $\Delta(L) \le 4$.
+
+We verify that $L$ contains no $5$-clique. Suppose for contradiction that $K \subseteq E$ has $|K| = 5$ and any two distinct edges in $K$ share an endpoint. If two distinct edges $e_1, e_2 \in K$ are parallel with $\mathrm{inc}(e_1) = \mathrm{inc}(e_2) = \{u, v\}$, then every $e' \in K$ lies in $E_M(u) \cup E_M(v)$, while $|E_M(u) \cup E_M(v)| = |E_M(u)| + |E_M(v)| - |E_M(u) \cap E_M(v)| \le 3 + 3 - 2 = 4 < 5$, impossible. If no two edges of $K$ are parallel, take $e_1, e_2 \in K$ sharing a vertex $u$, say $\mathrm{inc}(e_1) = \{u, v\}$ and $\mathrm{inc}(e_2) = \{u, w\}$ with $u, v, w$ pairwise distinct. Any edge $e' \in K \setminus \{e_1, e_2\}$ must meet both $\{u, v\}$ and $\{u, w\}$, so either $u \in \mathrm{inc}(e')$ or $\mathrm{inc}(e') = \{v, w\}$. At most one edge of $K \setminus \{e_1, e_2\}$ can contain $u$ (since $d_M(u) \le 3$ and $e_1, e_2 \in E_M(u)$), and at most one edge of $K \setminus \{e_1, e_2\}$ can equal $\{v, w\}$ (since $K$ has no parallel edges), forcing $|K \setminus \{e_1, e_2\}| \le 2$ and $|K| \le 4 < 5$, again a contradiction.
+
+Now consider each connected component $C$ of $L$ independently. If $C$ is a complete graph, then $|C| \le 4$ by $K_5$-freeness, so an injection $C \hookrightarrow [4]$ properly colors $C$. If $C$ is not complete, then $\Delta(C) \le 4$ and Theorem~2.4 ($d = 4 \ge 3$) gives a proper $4$-coloring of $C$. Combining these colorings across all components of $L$ gives a proper $4$-edge-coloring $\alpha : E \to [4]$ of $M$.
+\end{proof}
+
+\section{Two-Tone Edge Nine-Coloring of Subcubic Multigraphs and Subcubic Graphs}
+
+\subsection{Forbidden-Family Combinatorics and Two-Factor List-Coloring}
+
+Throughout this section we work in the $9$-color palette $[9] = \{0, 1, \ldots, 8\}$. A family $\mathcal{M} \subseteq \binom{[9]}{2}$ is called a \emph{matching family} if any two distinct sets in $\mathcal{M}$ are disjoint. In a partial $2$-tone edge $9$-coloring, the colors of edges already colored around a single vertex always form a matching family; in a subcubic graph, deleting one edge at that vertex leaves a matching family of cardinality at most $2$. Note that in any matching family $\mathcal{M}$, every color $x \in [9]$ belongs to at most one member of $\mathcal{M}$, and for every $3$-set $T \in \binom{[9]}{3}$, at most one member of $\mathcal{M}$ lies in $\binom{T}{2}$ (any two pairs inside $T$ intersect).
+
+Call a family $\mathcal{B} \subseteq \binom{[9]}{2}$ \emph{admissible} if: (1) $|\mathcal{B}| \le 4$; (2) for every $x \in [9]$, the color-degree $d_{\mathcal{B}}(x) = |\{A \in \mathcal{B} : x \in A\}|$ is at most $2$; and (3) for every $T \in \binom{[9]}{3}$, one has $\binom{T}{2} \not\subseteq \mathcal{B}$. Whenever $\mathcal{M}_1, \mathcal{M}_2 \subseteq \binom{[9]}{2}$ are matching families with $|\mathcal{M}_1|, |\mathcal{M}_2| \le 2$, their union $\mathcal{B} = \mathcal{M}_1 \cup \mathcal{M}_2$ is admissible: $|\mathcal{B}| \le 4$, $d_{\mathcal{B}}(x) \le 1 + 1 = 2$, and $|\mathcal{B} \cap \binom{T}{2}| \le 1 + 1 = 2 < 3 = |\binom{T}{2}|$.
+
+\begin{lemma}[Available pairs in bounded forbidden families]
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] For any $U \subseteq [9]$, any $c \in U$, any $S \subseteq U \setminus \{c\}$, and any family $\mathcal{F} \subseteq \binom{[9]}{2}$ with $d_{\mathcal{F}}(c) < |S|$, there exists $x \in S$ such that $\{c, x\} \in \binom{U}{2} \setminus \mathcal{F}$.
+\item[\textup{(b)}] If $U \subseteq [9]$ has $|U| \ge 4$ and $\mathcal{B} \subseteq \binom{[9]}{2}$ is admissible, then there exist disjoint pairs $A_1, A_2 \in \binom{U}{2} \setminus \mathcal{B}$.
+\item[\textup{(c)}] If $U \subseteq [9]$ has $|U| \ge 5$ and $\mathcal{F} \subseteq \binom{[9]}{2}$ satisfies $|\mathcal{F}| \le 5$ (even without a color-degree bound), then there exist disjoint pairs $A_1, A_2 \in \binom{U}{2} \setminus \mathcal{F}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The map $x \mapsto \{c, x\}$ injects $S$ into $\binom{U}{2}$, and its images all contain $c$; since $|\{A \in \mathcal{F} : c \in A\}| < |S|$, some $x \in S$ satisfies $\{c, x\} \notin \mathcal{F}$.
+
+(b) Choose four distinct elements $x_0, x_1, x_2, x_3 \in U$. If no two disjoint pairs in $\binom{\{x_0, x_1, x_2, x_3\}}{2}$ both avoid $\mathcal{B}$, then $\mathcal{B}$ contains at least one pair from each of the three complementary matchings $\{\{x_0, x_1\},\allowbreak \{x_2, x_3\}\}$, $\{\{x_0, x_2\},\allowbreak \{x_1, x_3\}\}$, and $\{\{x_0, x_3\},\allowbreak \{x_1, x_2\}\}$. Each of the $2^3 = 8$ choices either selects three pairs sharing a common vertex $x_i$ (violating $d_{\mathcal{B}}(x_i) \le 2$) or selects all three pairs inside some $3$-element subset $\{x_i, x_j, x_l\}$ (violating condition (3) of admissibility).
+
+(c) Choose five distinct elements $v_0, v_1, v_2, v_3, v_4 \in U$ (indices modulo $5$). The edge set of $K_5$ on $\{v_0, \ldots, v_4\}$ decomposes into the two edge-disjoint $5$-cycles $C_1 = \{\{v_i, v_{i+1}\} : i \in \mathbb{Z}_5\}$ and $C_2 = \{\{v_{2i}, v_{2i+2}\} : i \in \mathbb{Z}_5\}$. Since $|\mathcal{F}| \le 5$, one of $C_1, C_2$ meets $\mathcal{F}$ in at most $\lfloor 5/2 \rfloor = 2$ edges. Relabeling along that $5$-cycle as $e_i = \{u_i, u_{i+1}\}$ ($i \in \mathbb{Z}_5$), note that $e_i \cap e_{i+2} = \emptyset$ for every $i \in \mathbb{Z}_5$. Setting $p_i = 1$ if $e_i \in \mathcal{F}$ and $p_i = 0$ otherwise, we have $\sum_{i=0}^4 p_i \le 2$, so $\sum_{i=0}^4 (p_i + p_{i+2}) = 2 \sum_{i=0}^4 p_i \le 4 < 5$; thus $p_i + p_{i+2} = 0$ for some $i \in \mathbb{Z}_5$, giving disjoint $e_i, e_{i+2} \in \binom{U}{2} \setminus \mathcal{F}$.
+\end{proof}
+
+We also note the two elementary set-difference inequalities $|A \setminus B| \ge |A| - |B|$ and, whenever $|e| = 2$ and $e \not\subseteq A$, $|A \setminus e| \ge |A| - 1$ (since $|A \cap e| \le 1$).
+
+Now write $\{1, \ldots, 8\} = [9] \setminus \{0\}$, and for distinct $c_1, c_2 \in \{1, \ldots, 8\}$ define the $6$-element window $W(c_1, c_2) = \{1, \ldots, 8\} \setminus \{c_1, c_2\}$. The following list-coloring lemma on cycles of length $k \ge 4$ is the combinatorial core of Theorem~1.3.
+
+\begin{lemma}[Cyclic $2$-factor window coloring with reserve propagation]
+Let $k \ge 4$ be an integer and let $a : \mathbb{Z}_k \to \{1, \ldots, 8\}$ satisfy $a_i \ne a_{i+1}$ for every $i \in \mathbb{Z}_k$ and $a_i \ne a_{i+2}$ for every $i \in \mathbb{Z}_k$ except possibly $i = k - 2$ when $k \ge 5$ (all indices taken modulo $k$). For each $i \in \{0, \ldots, k - 1\}$, let $D_i(f_0, \ldots, f_{i-1}) \subseteq \binom{[9]}{2}$ be an admissible family depending only on the earlier choices $f_0, \ldots, f_{i-1}$, and put $W_i = W(a_i, a_{i+1})$. Then there exist $f_0, \ldots, f_{k-1} \in \binom{[9]}{2}$ such that for every $i \in \mathbb{Z}_k$:
+\end{lemma}
+
+\begin{equation}
+f_i \in \binom{W_i}{2} \setminus D_i(f_0, \ldots, f_{i-1}), \qquad f_i \cap f_{i+1} = \emptyset, \qquad f_i \ne f_{i+2}. \tag{5}
+\end{equation}
+\begin{proof}
+Observe first that $|W_i| = 6$ for all $i$. Define the \emph{reserve color} $r_i = a_{i+2} \in \{1, \ldots, 8\}$. For every $i$ with $k = 4$ or $i \ne k - 2$, we have $r_i \ne a_i$ (by the distance-$2$ hypothesis on $a$) and $r_i = a_{i+2} \ne a_{i+1}$ (by the distance-$1$ hypothesis), so $r_i \in W_i$. On the other hand, for \emph{every} $i \in \mathbb{Z}_k$, $r_i = a_{(i+1)+1} \notin W_{i+1}$. Consequently, whenever $r_i \in f_i$, we automatically get $f_i \not\subseteq W_{i+1}$ and hence $|W_{i+1} \setminus f_i| \ge 6 - 1 = 5$. Also note that $r_i = a_{i+2} \ne a_{i+3} = r_{i+1}$ for all $i$. We split into $k = 4$ and $k \ge 5$.
+
+\emph{Case 1: $k = 4$.} Here $r_0 = a_2 \in W_0$, $r_1 = a_3 \in W_1$, $r_2 = a_0 \in W_2$, and $r_3 = a_1 \in W_3$.
+
+\begin{enumerate}
+\item Choose $f_0 = \{a_2, x_0\}$ with $x_0 \in S_0 = W_0 \setminus \{a_2, a_3\}$ and $f_0 \notin D_0$: since $|S_0| \ge 6 - 2 = 4 > 2 \ge d_{D_0}(a_2)$, Lemma~3.1(a) applies. Note $a_3 \notin f_0$ (as $a_3 \ne a_2$ and $x_0 \ne a_3$) and $a_0 \notin f_0$ (as $f_0 \subseteq W_0$).
+\item Since $a_2 \in f_0 \setminus W_1$, we have $|W_1 \setminus f_0| \ge 5$, and $a_3 \in W_1 \setminus f_0$. Set $S_1 = (W_1 \setminus f_0) \setminus \{a_3, a_0\}$; then $|S_1| \ge 5 - 2 = 3 > 2 \ge d_{D_1}(a_3)$, so Lemma~3.1(a) gives $x_1 \in S_1$ with $f_1 = \{a_3, x_1\} \in \binom{W_1 \setminus f_0}{2} \setminus D_1$. Thus $f_1 \cap f_0 = \emptyset$ and $a_0 \notin f_1$.
+\item Since $a_3 \in f_1 \setminus W_2$, we have $|W_2 \setminus f_1| \ge 5$, and $a_0 \in W_2 \setminus f_1$. For $f_2$ we avoid $F_2 = D_2 \cup \{f_0\}$ (to enforce $f_2 \ne f_0$), which satisfies $d_{F_2}(a_0) = d_{D_2}(a_0) \le 2$ because $a_0 \notin f_0$. Choosing $x_2 \in (W_2 \setminus f_1) \setminus \{a_0\}$ (of size $\ge 4 > 2$) by Lemma~3.1(a) gives $f_2 = \{a_0, x_2\} \in \binom{W_2 \setminus f_1}{2} \setminus F_2$, so $f_2 \cap f_1 = \emptyset$ and $f_2 \ne f_0$ (which is also the constraint $f_0 \ne f_2$).
+\item Finally, set $U_3 = W_3 \setminus (f_0 \cup f_2) = (W_3 \setminus f_2) \setminus f_0$. Because $a_0 \in f_2 \setminus W_3$, we have $|W_3 \setminus f_2| \ge 5$ and hence $|U_3| \ge 5 - 2 = 3$. If $|U_3| \ge 4$, then $\binom{|U_3|}{2} \ge 6 > 5 \ge |D_3 \cup \{f_1\}|$, so there exists $f_3 \in \binom{U_3}{2} \setminus (D_3 \cup \{f_1\})$. If $|U_3| = 3$, then since $a_3 \notin W_3 \supseteq U_3$ and $f_1 = \{a_3, x_1\}$, we have $f_1 \notin \binom{U_3}{2}$, while admissibility condition (3) on $D_3$ guarantees $\binom{U_3}{2} \not\subseteq D_3$, again yielding $f_3 \in \binom{U_3}{2} \setminus (D_3 \cup \{f_1\})$. Thus $f_3 \in \binom{W_3}{2} \setminus D_3$, $f_3 \cap f_2 = f_3 \cap f_0 = \emptyset$, and $f_3 \ne f_1$ (covering both $f_1 \ne f_3$ and $f_3 \ne f_1$).
+\end{enumerate}
+\emph{Case 2: $k \ge 5$.} Here $r_i \in W_i$ for every $0 \le i \le k - 3$ and also for $i = k - 1$ (only $i = k - 2$ may have $a_{k-2} = a_0$). Put $q = a_{k-1}$. Because $a_{k-1} \ne a_0$ (adjacent at $k - 1$) and $a_{k-1} \ne a_1$ (distance $2$ at $k - 1 \ne k - 2$), we have $q \in W_0$, whereas $q \notin W_{k-1}$. Define the small guard set
+
+\begin{equation*}
+G_0 = \begin{cases} \{a_{k-2}\} & \text{if } a_0 = a_{k-3}, \\ \{a_{k-3}\} & \text{if } a_0 = a_{k-2}, \\ \emptyset & \text{otherwise,} \end{cases}
+\end{equation*}
+which is well-defined (since $a_{k-3} \ne a_{k-2}$) and satisfies $|G_0| \le 1$. Its role is that whenever $x_0 \in W_0 \setminus (\{q\} \cup G_0)$, we have $\{a_0, x_0\} \ne \{a_{k-3}, a_{k-2}\}$ (since $x_0 \ne a_0$ and equality would force either $a_0 = a_{k-3}$ and $x_0 = a_{k-2} \in G_0$, or $a_0 = a_{k-2}$ and $x_0 = a_{k-3} \in G_0$).
+
+\emph{Initial choice $f_0 = \{q, x_0\}$.} Note $|W_0 \setminus \{q\}| = 5$, and fix $f_0$ of the form $\{q, x_0\} \in \binom{W_0}{2} \setminus D_0$ with $x_0 \in W_0 \setminus (\{q\} \cup G_0)$ as follows:
+
+\begin{itemize}
+\item If $r_0 \in G_0$, then $G_0 = \{r_0\}$; set $S = (W_0 \setminus \{q\}) \setminus \{r_0, r_1\}$, which has $|S| \ge 5 - 2 = 3 > 2 \ge d_{D_0}(q)$, and apply Lemma~3.1(a) to obtain $x_0 \in S$ with $f_0 = \{q, x_0\} \notin D_0$ (then $x_0 \notin G_0$, and either $q = r_1$ or $r_1 \notin f_0$).
+\item If $r_0 \notin G_0$ and $q = r_0$, then $q \ne r_1$ (as $r_0 = a_2 \ne a_3 = r_1$); set $S = (W_0 \setminus \{q\}) \setminus (\{r_1\} \cup G_0)$ ($|S| \ge 5 - 2 = 3 > 2 \ge d_{D_0}(q)$) and apply Lemma~3.1(a) to obtain $x_0 \in S$ with $f_0 = \{q, x_0\} \notin D_0$ (then $r_0 \in f_0$ and $r_1 \notin f_0$).
+\item If $r_0 \notin G_0$, $q \ne r_0$, and $\{q, r_0\} \notin D_0$, take $x_0 = r_0$ and $f_0 = \{q, r_0\}$ (if $q = r_1$ then $f_0 = \{r_0, r_1\}$; if $q \ne r_1$ then $r_0 \in f_0$ and $r_1 \notin f_0$, since $r_0 \ne r_1$).
+\item If $r_0 \notin G_0$, $q \ne r_0$, and $\{q, r_0\} \in D_0$, let $D'_0 = D_0 \setminus \{\{q, r_0\}\}$ (so $d_{D'_0}(q) = d_{D_0}(q) - 1 \le 1$) and $S = (W_0 \setminus \{q\}) \setminus (\{r_0, r_1\} \cup G_0)$ ($|S| \ge 5 - 3 = 2 > 1 \ge d_{D'_0}(q)$); Lemma~3.1(a) yields $x_0 \in S$ with $f_0 = \{q, x_0\} \notin D_0$ (and either $q = r_1$ or $r_1 \notin f_0$).
+\end{itemize}
+Now set $B = W_{k-1} \setminus f_0$. Because $W_{k-1} = \{1, \ldots, 8\} \setminus \{q, a_0\}$, $q \in f_0$, and $x_0 \in W_0 \setminus \{q\}$ satisfies $x_0 \notin \{q, a_0\}$, we have $x_0 \in W_{k-1}$ and $B = \{1, \ldots, 8\} \setminus \{q, a_0, x_0\}$, so $|B| = 5$ in every case.
+
+\emph{Forward propagation for $0 \le m \le k - 3$.} Extend $f_0$ sequentially to $f_1, \ldots, f_{k-3}$ maintaining the local constraints ($f_j \in \binom{W_j}{2} \setminus D_j$, $f_j \cap f_{j-1} = \emptyset$ for $j \ge 1$, $f_j \ne f_{j-2}$ for $j \ge 2$) and the invariant that one of the following five clauses holds at step $m$:
+
+\begin{itemize}
+\item (S1) $r_m \in f_m$, and either $r_{m+1} \notin f_m$ or $m = k - 3$;
+\item (S2) $f_m = \{r_m, r_{m+1}\}$ and $m < k - 3$;
+\item (S3) $r_{m+1} \notin f_m$, $m < k - 3$, and if $m \ge 1$ then it is not the case that both $r_{m+1} \in f_{m-1}$ and $f_{m-1} \subseteq W_{m+1}$;
+\item (S4) $m = 0$ and $q = r_1$;
+\item (S5) $m = k - 3$, $f_{k-3} \not\subseteq B$, and $f_{k-4} \not\subseteq W_{k-2}$.
+\end{itemize}
+At $m = 0$, the choice of $f_0$ satisfies one of (S1), (S2), (S3), or (S4) (since $0 < 2 \le k - 3$). For the step from $m < k - 3$ to $p = m + 1 \le k - 3$, put $U = W_p \setminus f_m$ and $F = D_p \cup \{f_{m-1}\}$ (with $F = D_p$ if $m = 0$), so $|F| \le 5$ and $d_F(c) \le 3$ for all $c \in [9]$, while $r_p = r_{m+1} \in W_p$ and $r_p \ne r_{p+1}$ (since $a_{p+2} \ne a_{p+3}$):
+
+\begin{itemize}
+\item \emph{From (S1):} Since $r_m \in f_m \setminus W_p$, we have $|U| \ge 5$, and $r_p \notin f_m$ gives $r_p \in U$. If $r_{p+1} \in U$ and $\{r_p, r_{p+1}\} \notin F$, take $f_p = \{r_p, r_{p+1}\}$, giving (S2) when $p < k - 3$ and (S1) when $p = k - 3$. If $r_{p+1} \notin U$, apply Lemma~3.1(a) ($|U \setminus \{r_p\}| \ge 4 > 3 \ge d_F(r_p)$) to obtain $f_p = \{r_p, x\} \in \binom{U}{2} \setminus F$, which automatically omits $r_{p+1}$ and gives (S1). If $r_{p+1} \in U$ and $\{r_p, r_{p+1}\} \in F$, removing $\{r_p, r_{p+1}\}$ reduces the $r_p$-degree in $F$ to at most $2 < 3 \le |U \setminus \{r_p, r_{p+1}\}|$, so Lemma~3.1(a) gives $x \in U \setminus \{r_p, r_{p+1}\}$ with $f_p = \{r_p, x\} \in \binom{U}{2} \setminus F$, yielding (S1).
+\item \emph{From (S2):} Again $r_m \in f_m \setminus W_p$ gives $|U| \ge 5$, and $f_m = \{r_m, r_p\}$ (so $r_{p+1} \notin f_m$ since $r_{p+1} \ne r_p$, and also $r_{p+1} = a_{m+4} \ne a_{m+2} = r_m$ unless $m = k - 4$, because $p < k - 3$ in (S3) means $(m + 2) + 2 = m + 4$ has index $m + 2 \ne k - 2$; even if $r_{p+1} = r_m$, $r_p \in f_m \setminus W_{p+1}$ guarantees $f_m \not\subseteq W_{p+1}$). Thus if $p < k - 3$, the set $U \setminus \{r_{p+1}\}$ has size at least $4$, and $\binom{4}{2} = 6 > 5 \ge |F|$ yields $f_p \in \binom{U \setminus \{r_{p+1}\}}{2} \setminus F$, giving (S3). If $p = k - 3$, then $f_{k-4} = \{a_{k-2}, a_{k-1}\}$ contains $a_{k-1} \notin W_{k-2}$ (so $f_{k-4} \not\subseteq W_{k-2}$) and $U = W_{k-3} \setminus \{a_{k-2}, a_{k-1}\} = \{1, \ldots, 8\} \setminus \{a_{k-3}, a_{k-2}, q\}$. Comparing with $B = \{1, \ldots, 8\} \setminus \{q, a_0, x_0\}$ and using $\{a_0, x_0\} \ne \{a_{k-3}, a_{k-2}\}$ (from $x_0 \notin G_0$), there exists $y \in \{a_0, x_0\} \setminus \{a_{k-3}, a_{k-2}, q\} = U \setminus B$. Since $|U \setminus \{y\}| = 4 > 3 \ge d_F(y)$, Lemma~3.1(a) gives $f_{k-3} = \{y, x\} \in \binom{U}{2} \setminus F$; as $y \in f_{k-3} \setminus B$, (S5) holds.
+\item \emph{From (S3):} Here $|U| \ge 6 - 2 = 4$ and $r_p \in U$ (since $r_p \notin f_m$). Moreover, any pair $e \in \binom{U}{2} \setminus D_p$ with $r_p \in e$ automatically lies outside $F$: when $m \ge 1$, if $e = f_{m-1}$ then $r_p \in f_{m-1}$ and $f_{m-1} = e \subseteq U \subseteq W_p$, contradicting the second condition of (S3). Thus we need only avoid $D_p$, where $d_{D_p}(r_p) \le 2$: if $r_{p+1} \in U$ and $\{r_p, r_{p+1}\} \notin D_p$, take $f_p = \{r_p, r_{p+1}\}$ (giving (S2) or (S1)); if $r_{p+1} \notin U$, $|U \setminus \{r_p\}| \ge 3 > 2 \ge d_{D_p}(r_p)$ gives $f_p = \{r_p, x\} \in \binom{U}{2} \setminus D_p$ omitting $r_{p+1}$ (giving (S1)); if $r_{p+1} \in U$ and $\{r_p, r_{p+1}\} \in D_p$, removing $\{r_p, r_{p+1}\}$ lowers the $r_p$-degree in $D_p$ to at most $1 < 2 \le |U \setminus \{r_p, r_{p+1}\}|$, so Lemma~3.1(a) again yields $f_p = \{r_p, x\} \in \binom{U}{2} \setminus D_p$ omitting $r_{p+1}$ (giving (S1)).
+\item \emph{From (S4):} Here $m = 0$, $p = 1$, $F = D_1$, and $q = r_1$, that is, $a_{k-1} = a_3$. This forces $k \ge 6$ (if $k = 5$, then $k - 1 = 4$, contradicting $a_3 \ne a_4$), so $p = 1 < k - 3$. Since $|U| = |W_1 \setminus f_0| \ge 4$, the set $U \setminus \{r_2\}$ has cardinality at least $3$; pick a $3$-subset $T \subseteq U \setminus \{r_2\}$ and by admissibility condition (3) of $D_1$ select $f_1 \in \binom{T}{2} \setminus D_1$. Then $r_2 \notin f_1$, and $q = r_1 \in f_0 \setminus W_2$ ensures $f_0 \not\subseteq W_2$, so (S3) holds at $p = 1$.
+\end{itemize}
+\emph{Closing step at $k - 2$ and $k - 1$.} At $m = k - 3$, only (S1) or (S5) can hold. Set $U_{k-2} = W_{k-2} \setminus f_{k-3}$. We claim that in both cases $f_{k-3} \not\subseteq B$ and there exist two \emph{disjoint} pairs $e_1, e_2 \in \binom{U_{k-2}}{2} \setminus (D_{k-2} \cup \{f_{k-4}\})$:
+
+\begin{itemize}
+\item Under (S1), $r_{k-3} = a_{k-1} = q \in f_{k-3}$; since $q \notin W_{k-1} \supseteq B$ and $q \notin W_{k-2}$, we have $f_{k-3} \not\subseteq B$ and $|U_{k-2}| \ge 6 - 1 = 5$. Since $|D_{k-2} \cup \{f_{k-4}\}| \le 4 + 1 = 5$, Lemma~3.1(c) yields disjoint $e_1, e_2 \in \binom{U_{k-2}}{2} \setminus (D_{k-2} \cup \{f_{k-4}\})$.
+\item Under (S5), $f_{k-3} \not\subseteq B$, $|U_{k-2}| \ge 6 - 2 = 4$, and $f_{k-4} \not\subseteq W_{k-2} \supseteq U_{k-2}$. Since $D_{k-2}$ is admissible, Lemma~3.1(b) yields disjoint $e_1, e_2 \in \binom{U_{k-2}}{2} \setminus D_{k-2}$, neither of which can equal $f_{k-4}$.
+\end{itemize}
+Now select $f_{k-2} \in \{e_1, e_2\}$ and $f_{k-1} \in \binom{B \setminus f_{k-2}}{2}$ as follows. Note that any $f_{k-1} \in \binom{B \setminus f_{k-2}}{2}$ automatically satisfies $f_{k-1} \subseteq W_{k-1}$, $f_{k-1} \cap f_0 = \emptyset$ (as $B = W_{k-1} \setminus f_0$), $f_{k-1} \cap f_{k-2} = \emptyset$, and $f_{k-1} \ne f_{k-3}$ (as $f_{k-1} \subseteq B$ while $f_{k-3} \not\subseteq B$).
+
+\begin{itemize}
+\item If $e_j \not\subseteq B$ for some $j \in \{1, 2\}$, set $f_{k-2} = e_j$. Then $|B \setminus e_j| \ge |B| - 1 = 4$, so $\binom{|B \setminus e_j|}{2} \ge 6 > 5 \ge |D_{k-1} \cup \{f_1\}|$, giving $f_{k-1} \in \binom{B \setminus e_j}{2} \setminus (D_{k-1} \cup \{f_1\})$.
+\item Otherwise both $e_1 \subseteq B$ and $e_2 \subseteq B$. Because $e_1$ and $e_2$ are disjoint $2$-subsets of the $5$-set $B$, we have $|(B \setminus e_1) \cap (B \setminus e_2)| = |B \setminus (e_1 \cup e_2)| = 5 - 4 = 1 < 2 = |f_1|$, so $f_1$ cannot be a subset of both $B \setminus e_1$ and $B \setminus e_2$. Choose $j \in \{1, 2\}$ with $f_1 \not\subseteq B \setminus e_j$ and set $f_{k-2} = e_j$. Then $|B \setminus e_j| = 5 - 2 = 3$, so by admissibility condition (3) of $D_{k-1}$ there exists $f_{k-1} \in \binom{B \setminus e_j}{2} \setminus D_{k-1}$; since $f_1 \not\subseteq B \setminus e_j$, we also have $f_{k-1} \ne f_1$.
+\end{itemize}
+Hence $f_0, \ldots, f_{k-1}$ satisfy all conditions in (5) for every $i \in \mathbb{Z}_k$.
+\end{proof}
+
+\begin{proposition}[Triangle-free cubic graphs with at most one bridge]
+Every finite triangle-free cubic simple graph $G$ having at most one bridge satisfies $\tau'_2(G) \le 9$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~2.5(b), $G$ possesses a $1$-factor $M_1$. Write $\mu : V(G) \to V(G)$ for the fixed-point-free involution pairing each $v$ with its unique $M_1$-neighbor $\mu(v)$, and let $\mathcal{E}_1 = \{\{v, \mu(v)\} : v \in V(G)\}$ be the edge set of $M_1$, with projection $\pi : V(G) \to \mathcal{E}_1$, $\pi(v) = \{v, \mu(v)\}$. Let $F = G - \mathcal{E}_1$ be the complementary spanning subgraph; since $G$ is $3$-regular and $M_1$ is $1$-regular, $F$ is $2$-regular (a $2$-factor), hence a vertex-disjoint union of simple cycles $C_1, \ldots, C_s$. Because $G$ is triangle-free, every cycle $C_t$ has length $k_t \ge 4$.
+
+Moreover, for any $u, w \in V(G)$ with $uw \in E(F)$, we have $\pi(u) \ne \pi(w)$ (since $u \ne w$ and $w \ne \mu(u)$); and for any $2$-edge path $(u, x, w)$ in $F$ ($u \ne w$, $ux, xw \in E(F)$), we also have $\pi(u) \ne \pi(w)$ (if $w = \mu(u)$, then $uw \in \mathcal{E}_1 \subseteq E(G)$, so $\{u, x, w\}$ would be a triangle in $G$, contradicting triangle-freeness).
+
+Define a simple auxiliary graph $H$ on vertex set $\mathcal{E}_1$ by joining distinct matching edges $m, m' \in \mathcal{E}_1$ whenever there exist $u \in m$ and $w \in m'$ such that either $uw \in E(F)$ or there is $x \in V(G)$ with $ux, xw \in E(F)$. For any $m = \{u, \mu(u)\} \in \mathcal{E}_1$, each of the two endpoints $y \in \{u, \mu(u)\}$ has exactly two $F$-neighbors $y_1, y_2$, and each $y_j$ has a unique other $F$-neighbor $y'_j \ne y$, contributing the set $A(y) = \{y_1, y_2, y'_1, y'_2\}$ of at most $4$ vertices. Hence $N_H(m) \subseteq \pi(A(u) \cup A(\mu(u)))$, so
+
+\begin{equation}
+d_H(m) \le |A(u)| + |A(\mu(u))| \le 4 + 4 = 8, \tag{6}
+\end{equation}
+with equality $d_H(m) = 8$ if and only if the eight vertices of $A(u) \cup A(\mu(u))$ are pairwise distinct and the restriction of $\pi$ to $A(u) \cup A(\mu(u))$ is injective (mapping onto $N_H(m)$).
+
+We construct a coloring $c : \mathcal{E}_1 \to \{1, \ldots, 8\}$ on each connected component $K$ of $H$ independently:
+
+\begin{itemize}
+\item If $H[K]$ is not complete, Theorem~2.4 ($d = 8 \ge 3$) yields a proper $8$-coloring $c : K \to \{1, \ldots, 8\}$.
+\item If $H[K]$ is complete and $|K| \le 8$, choose any injection $c : K \hookrightarrow \{1, \ldots, 8\}$, which is again a proper $8$-coloring of $H[K]$.
+\item If $H[K]$ is complete and $|K| > 8$, then since $\Delta(H) \le 8$ we must have $|K| = 9$ and $d_H(m) = 8$ for every $m \in K$. Fix any $m_0 = \{u_0, \mu(u_0)\} \in K$. At most $2 + 2 = 4$ vertices $m' \in K \setminus \{m_0\}$ share an $F$-edge with $m_0$ (the images under $\pi$ of the two $F$-neighbors of $u_0$ and the two $F$-neighbors of $\mu(u_0)$). Since $|K \setminus \{m_0\}| = 8 > 4$, there exists $m_1 \in K \setminus \{m_0\}$ such that no edge of $F$ joins an endpoint of $m_0$ to an endpoint of $m_1$. Assign $c(m_0) = c(m_1) = 1$, and assign the $7$ remaining elements of $K \setminus \{m_0, m_1\}$ bijectively to $\{2, \ldots, 8\}$.
+\end{itemize}
+We check the properties of $c$ along $F$. First, if $uw \in E(F)$, then $\pi(u)$ and $\pi(w)$ lie in the same component $K$ of $H$ and are joined by an $F$-edge, so $c(\pi(u)) \ne c(\pi(w))$ (even in a $K_9$ component, by the choice of $m_1$). Second, consider any cycle $C = (v_0, v_1, \ldots, v_{k-1})$ of $F$ ($k \ge 4$, indices modulo $k$), and suppose $c(\pi(v_i)) = c(\pi(v_{i+2}))$ for some $i \in \mathbb{Z}_k$. Since $(v_i, v_{i+1}, v_{i+2})$ is a $2$-edge path in $F$, $\pi(v_i)$ and $\pi(v_{i+2})$ are adjacent in $H$, so they belong to a $K_9$ component $K$ of $H$ and $\{\pi(v_i), \pi(v_{i+2})\} = \{m_0, m_1\}$, with $d_H(m_0) = d_H(m_1) = 8$. By symmetry take $\pi(v_i) = m_0$ and $\pi(v_{i+2}) = m_1$.
+
+\begin{itemize}
+\item We must have $k \ge 5$: if $k = 4$, then $v_i$ has the two distinct $F$-neighbors $v_{i+1}$ and $v_{i+3}$, and the second $F$-neighbor of \emph{both} $v_{i+1}$ and $v_{i+3}$ is the same vertex $v_{i+2}$, giving $|A(v_i)| \le 3$ and $d_H(m_0) \le 3 + 4 = 7 < 8$, a contradiction.
+\item No other index $j \in \mathbb{Z}_k \setminus \{i\}$ can satisfy $c(\pi(v_j)) =\allowbreak c(\pi(v_{j+2}))$: otherwise $\{\pi(v_j),\allowbreak \pi(v_{j+2})\} =\allowbreak \{m_0, m_1\}$ as well, producing two distinct pairs $\{v_i, v_{i+2}\} \ne \{v_j, v_{j+2}\}$ (since $k \ge 5$ ensures $i + 2 \not\equiv j$ or $j + 2 \not\equiv i$ cannot yield the same unordered pair for $j \ne i$). Thus either $v_j = v_i$ (forcing $j = i$, impossible), or $v_{j+2} = v_i$ (so both $v_{i-2}$ and $v_{i+2}$ lie in $m_1$, contradicting injectivity of $\pi$ on $A(v_i)$ when $d_H(m_0) = 8$), or $v_j = \mu(v_i)$ (so $v_{i+2} \in A(v_i)$ and $v_{j+2} \in A(\mu(v_i))$ both map under $\pi$ to $m_1$, contradicting injectivity of $\pi$ on $A(v_i) \cup A(\mu(v_i))$ when $d_H(m_0) = 8$), or $v_{j+2} = \mu(v_i)$ (likewise $v_{i+2} \in A(v_i)$ and $v_j \in A(\mu(v_i))$ both map to $m_1$, contradiction).
+\end{itemize}
+Hence on every cycle $C_t$ of $F$, either $c(\pi(v_i)) \ne c(\pi(v_{i+2}))$ for all $i$, or $k_t \ge 5$ and there is a unique collision index $i_0$, which by cyclically shifting the indexing of $C_t$ we place at $i_0 = k_t - 2$.
+
+Now define $f(m) = \{0, c(m)\} \in \binom{[9]}{2}$ for every $1$-factor edge $m \in \mathcal{E}_1$, and color the $2$-factor cycles $C_1, \ldots, C_s$ sequentially as follows. Suppose $C_1, \ldots, C_{t-1}$ have already been colored with subsets of $\{1, \ldots, 8\}$ so that all incident edges of $F$ are disjoint and no two colored edges at distance $2$ in $L(G)$ receive the same pair. On $C_t = (v_0, \ldots, v_{k-1})$ ($k = k_t \ge 4$), set $a_i = c(\pi(v_i)) \in \{1, \ldots, 8\}$, and for each $i \in \{0, \ldots, k - 1\}$ let $D_i(f_0, \ldots, f_{i-1}) = \mathcal{M}_1(v_i) \cup \mathcal{M}_2(v_{i+1})$, where for $y \in \{v_i, v_{i+1}\}$, $\mathcal{M}(y)$ is the set of colors already assigned (either in earlier cycles $C_1, \ldots, C_{t-1}$ or among earlier edges $f_j$ with $j < i$ of $C_t$) to the two $F$-edges incident with $\mu(y)$. Since those two $F$-edges share the vertex $\mu(y)$, their assigned colors (among those already colored) are disjoint $2$-sets, so $\mathcal{M}_1(v_i)$ and $\mathcal{M}_2(v_{i+1})$ are matching families of cardinality at most $2$; therefore $D_i(f_0, \ldots, f_{i-1})$ is admissible and depends only on $f_0, \ldots, f_{i-1}$. By Lemma~3.2, there exist $f_0, \ldots, f_{k-1} \in \binom{[9]}{2}$ satisfying (5), and we assign $f(v_i v_{i+1}) = f_i$.
+
+Once all $s$ cycles are colored, we verify (1) for $f : E(G) \to \binom{[9]}{2}$:
+
+\begin{itemize}
+\item \emph{Adjacent edges:} No two distinct edges of $\mathcal{E}_1$ share a vertex. If $m = \{v, \mu(v)\} \in \mathcal{E}_1$ meets $e = v_i v_{i+1} \in E(F)$ at $v \in \{v_i, v_{i+1}\}$, then $f(m) = \{0, c(\pi(v))\}$ while $f(e) \subseteq W_i = \{1, \ldots, 8\} \setminus \{c(\pi(v_i)), c(\pi(v_{i+1}))\}$, so $f(m) \cap f(e) = \emptyset$. If two distinct edges of $F$ share a vertex, they are consecutive edges $v_{i-1} v_i$ and $v_i v_{i+1}$ on the same cycle $C_t$, and $f_{i-1} \cap f_i = \emptyset$ by (5).
+\item \emph{Edges at distance $2$ in $L(G)$:} Let $e_1 \ne e_2$ both meet $e \in E(G)$ with $e_1 \cap e_2 = \emptyset$.
+\item If $e_1 \in \mathcal{E}_1$ and $e_2 \in E(F)$ (or vice versa), then $0 \in f(e_1) \setminus f(e_2)$, so $f(e_1) \ne f(e_2)$.
+\item If $e_1, e_2 \in \mathcal{E}_1$, then $e = uw \in E(F)$ connects $u \in e_1$ to $w \in e_2$, so $c(e_1) = c(\pi(u)) \ne c(\pi(w)) = c(e_2)$ and $\{0, c(e_1)\} \ne \{0, c(e_2)\}$.
+\item If $e_1, e_2 \in E(F)$ and $e \in E(F)$, then $e_1, e, e_2$ are three consecutive edges $v_i v_{i+1},\allowbreak v_{i+1} v_{i+2},\allowbreak v_{i+2} v_{i+3}$ on a single cycle $C_t$, and $f_i \ne f_{i+2}$ by (5).
+\item If $e_1, e_2 \in E(F)$ and $e = \{u, \mu(u)\} \in \mathcal{E}_1$, order $(e_1, e_2)$ so that $e_2$ was colored strictly after $e_1$ (either in a later cycle, or at a larger index $i > j$ of the same cycle). Say $e_2 = v_i v_{i+1}$ meets $e$ at $v_r$ ($r \in \{i, i + 1\}$) and $e_1$ meets $e$ at $\mu(v_r)$; then $f(e_1) \in D_i$ when $f_i = f(e_2)$ was chosen, so $f(e_2) \notin D_i$ implies $f(e_2) \ne f(e_1)$.
+\end{itemize}
+Therefore $f$ is a $2$-tone edge $9$-coloring of $G$, and $\tau'_2(G) \le 9$.
+\end{proof}
+
+\subsection{Local Nine-Color Extension Across Diamonds and Triangles}
+
+The next two lemmas supply the exact local palette extensions for diamond contraction and triangle contraction in the multigraph induction.
+
+\begin{lemma}[Nine-color diamond extension]
+Let $f_w, f_z \in \binom{[9]}{2}$ be disjoint, and let $\mathcal{M}_w, \mathcal{M}_z \subseteq \binom{[9]}{2}$ be matching families. There exist five $2$-element sets $f_{uw}, f_{vw}, f_{uz}, f_{vz}, f_{uv} \in \binom{[9]}{2}$ such that:
+(i) the pairs meeting any vertex of the diamond (with external legs $f_w$ at $w$ and $f_z$ at $z$, internal spine $f_{uv}$, and sides $f_{uw}, f_{vw}, f_{uz}, f_{vz}$) are pairwise disjoint;
+(ii) $f_{uw} \ne f_{vz}$, $f_{vw} \ne f_{uz}$, $f_{uv} \notin \{f_w, f_z\}$, $f_{uw}, f_{vw} \ne f_z$, and $f_{uz}, f_{vz} \ne f_w$; and
+(iii) $f_{uw}, f_{vw} \notin\allowbreak \mathcal{M}_w$ and $f_{uz}, f_{vz} \notin\allowbreak \mathcal{M}_z$.
+\end{lemma}
+
+\begin{proof}
+Recall that in a matching family $\mathcal{M}$, for any three distinct colors $x, a, b \in [9]$, the two distinct pairs $\{x, a\}$ and $\{x, b\}$ share $x$, so at least one of them is not in $\mathcal{M}$.
+
+Write $f_w = \{c_0, c_1\}$, $f_z = \{c_2, c_3\}$, and let $R = [9] \setminus (f_w \cup f_z)$, which has cardinality $9 - 4 = 5$. Partition $R = \{c_4, c_5\} \sqcup \{t_1, t_2, t_3\}$. Among $\{t_1, t_2\}$, choose $s_1$ with $\{c_2, s_1\} \notin\allowbreak \mathcal{M}_w$; from the remaining two elements of $\{t_1, t_2, t_3\} \setminus \{s_1\}$, choose $s_2$ with $\{c_3, s_2\} \notin\allowbreak \mathcal{M}_w$, and let $s_3$ be the last element. Thus $(c_0, c_1, c_2, c_3, c_4, c_5, s_1, s_2, s_3)$ is a permutation of $[9]$ with $\{c_2, s_1\} \notin\allowbreak \mathcal{M}_w$ and $\{c_3, s_2\} \notin\allowbreak \mathcal{M}_w$.
+
+Always set $f_{uv} = \{c_4, c_5\}$, $f_{uw} = \{c_2, s_1\}$, and $f_{vw} = \{c_3, s_2\}$. To choose $f_{uz}$ and $f_{vz}$:
+
+\begin{itemize}
+\item \emph{Case 1: $\{c_0, s_2\} \notin\allowbreak \mathcal{M}_z$.} Set $f_{uz} = \{c_0, s_2\}$, and choose $y \in \{s_1, s_3\}$ with $\{c_1, y\} \notin\allowbreak \mathcal{M}_z$, setting $f_{vz} = \{c_1, y\}$.
+\item \emph{Case 2: $\{c_0, s_2\} \in \mathcal{M}_z$.} Because $\mathcal{M}_z$ is a matching family and the distinct pairs $\{c_0, s_2\}$ and $\{c_1, s_2\}$ share $s_2$, we automatically have $\{c_1, s_2\} \notin\allowbreak \mathcal{M}_z$. Set $f_{uz} = \{c_1, s_2\}$, and choose $y \in \{s_1, s_3\}$ with $\{c_0, y\} \notin\allowbreak \mathcal{M}_z$, setting $f_{vz} = \{c_0, y\}$.
+\end{itemize}
+In both cases, for a permutation $(d_0, d_1)$ of $(c_0, c_1)$ and an element $y \in \{s_1, s_3\}$, we have
+
+\begin{equation}
+f_{uv} = \{c_4, c_5\}, \quad f_{uw} = \{c_2, s_1\}, \quad f_{vw} = \{c_3, s_2\}, \quad f_{uz} = \{d_0, s_2\}, \quad f_{vz} = \{d_1, y\}, \tag{7}
+\end{equation}
+with $f_{uw}, f_{vw} \notin\allowbreak \mathcal{M}_w$ and $f_{uz}, f_{vz} \notin\allowbreak \mathcal{M}_z$. Since $c_0, c_1, c_2, c_3, c_4, c_5, s_1, s_2, s_3$ are pairwise distinct and $y \in \{s_1, s_3\}$ (so $y \ne s_2$): at $w$, $\{c_0, c_1\},\allowbreak \{c_2, s_1\},\allowbreak \{c_3, s_2\}$ are pairwise disjoint; at $z$, $\{c_2, c_3\},\allowbreak \{d_0, s_2\},\allowbreak \{d_1, y\}$ are pairwise disjoint; at $u$, $\{c_4, c_5\},\allowbreak \{c_2, s_1\},\allowbreak \{d_0, s_2\}$ are pairwise disjoint; at $v$, $\{c_4, c_5\},\allowbreak \{c_3, s_2\},\allowbreak \{d_1, y\}$ are pairwise disjoint; and all eight non-equality conditions in (ii) hold because the leading elements from $\{c_0, c_1, c_2, c_3, c_4\}$ already distinguish every pair ($f_{uw}$ contains $c_2 \notin f_{vz}$, $f_{vw}$ contains $c_3 \notin f_{uz}$, $f_{uv}$ contains $c_4 \notin f_w \cup f_z$, $f_{uw}$ and $f_{vw}$ contain $s_1, s_2 \notin f_z$, and $f_{uz}$ and $f_{vz}$ contain $s_2, y \notin f_w$).
+\end{proof}
+
+\begin{lemma}[Nine-color triangle extension]
+Let $f_u, f_v, f_w \in \binom{[9]}{2}$ be pairwise disjoint, and let $\mathcal{M}_u, \mathcal{M}_v, \mathcal{M}_w \subseteq \binom{[9]}{2}$ be matching families with $|\mathcal{M}_u|, |\mathcal{M}_v|, |\mathcal{M}_w| \le 2$. There exist pairwise disjoint $f_{uv}, f_{vw}, f_{wu} \in \binom{[9]}{2}$ such that:
+(i) $f_{uv}$ is disjoint from $f_u \cup f_v$, $f_{vw}$ is disjoint from $f_v \cup f_w$, and $f_{wu}$ is disjoint from $f_w \cup f_u$;
+(ii) $f_{uv} \ne f_w$, $f_{vw} \ne f_u$, and $f_{wu} \ne f_v$; and
+(iii) $f_{uv} \notin\allowbreak \mathcal{M}_u \cup \mathcal{M}_v$, $f_{vw} \notin\allowbreak \mathcal{M}_v \cup \mathcal{M}_w$, and $f_{wu} \notin\allowbreak \mathcal{M}_w \cup \mathcal{M}_u$.
+\end{lemma}
+
+\begin{proof}
+Set $R = [9] \setminus (f_u \cup f_v \cup f_w)$; since $|f_u \cup f_v \cup f_w| = 6$, we have $|R| = 3$, say $R = \{r_0, r_1, r_2\}$. Consider the three slots $S_1 = (f_w, \mathcal{M}_u \cup \mathcal{M}_v)$, $S_2 = (f_u, \mathcal{M}_v \cup \mathcal{M}_w)$, and $S_3 = (f_v, \mathcal{M}_w \cup \mathcal{M}_u)$. Call $r \in R$ \emph{good} for a slot $(P, \mathcal{B})$ if there exists $c \in P$ such that $\{c, r\} \notin \mathcal{B}$. We establish two properties:
+
+\begin{enumerate}
+\item \emph{Every slot $S_j = (P_j, \mathcal{B}_j)$ admits at least one good $r \in R$.} Indeed, the map $(c, r) \mapsto \{c, r\}$ from $P_j \times R$ into $\binom{[9]}{2}$ is injective (as $P_j \cap R = \emptyset$), producing $|P_j| \cdot |R| = 2 \cdot 3 = 6$ distinct pairs, whereas $|\mathcal{B}_j| \le 2 + 2 = 4 < 6$.
+\item \emph{Every $r \in R$ is good for at least two of the three slots $S_1, S_2, S_3$.} By cyclic symmetry, suppose for contradiction that $r$ fails for both $S_1 = (f_w, \mathcal{M}_u \cup \mathcal{M}_v)$ and $S_2 = (f_u, \mathcal{M}_v \cup \mathcal{M}_w)$. Write $f_w = \{p_1, p_2\}$ and $f_u = \{q_1, q_2\}$ (so $p_1, p_2, q_1, q_2, r$ are pairwise distinct). Failure for $S_1$ gives $\{p_1, r\},\allowbreak \{p_2, r\} \in \mathcal{M}_u \cup \mathcal{M}_v$; since $\mathcal{M}_u$ is a matching family, it cannot contain both $\{p_1, r\}$ and $\{p_2, r\}$, so $\{p_a, r\} \in \mathcal{M}_v$ for some $a \in \{1, 2\}$. Failure for $S_2$ gives $\{q_1, r\},\allowbreak \{q_2, r\} \in \mathcal{M}_v \cup \mathcal{M}_w$; since $\mathcal{M}_w$ is a matching family, $\{q_b, r\} \in \mathcal{M}_v$ for some $b \in \{1, 2\}$. Then $\{p_a, r\}$ and $\{q_b, r\}$ are distinct members of the matching family $\mathcal{M}_v$ (as $p_a \ne q_b$) sharing $r$, a contradiction.
+\end{enumerate}
+It follows immediately that there is a bijection $\sigma : \{1, 2, 3\} \to R$ such that $\sigma(j)$ is good for $S_j$ for each $j \in \{1, 2, 3\}$: by (1), pick $\sigma(1) \in R$ good for $S_1$ and write $R \setminus \{\sigma(1)\} = \{y_1, y_2\}$; if $y_1$ is good for $S_2$ and $y_2$ is good for $S_3$, set $\sigma(2) = y_1, \sigma(3) = y_2$; if $y_2$ is good for $S_2$ and $y_1$ is good for $S_3$, set $\sigma(2) = y_2, \sigma(3) = y_1$. If neither works, then either neither $y_1$ nor $y_2$ is good for $S_2$ (forcing $\sigma(1)$ to be the unique good element for $S_2$ by (1), while by (2) both $y_1$ and $y_2$ are good for $S_1$ and $S_3$, so setting $\sigma(2) = \sigma(1)$, $\sigma(1) = y_1$, $\sigma(3) = y_2$ works), or neither $y_1$ nor $y_2$ is good for $S_3$ (symmetrically set $\sigma(3) = \sigma(1)$, $\sigma(1) = y_1$, $\sigma(2) = y_2$), or $y_1$ fails both $S_2$ and $S_3$ (impossible by (2)), or $y_2$ fails both $S_2$ and $S_3$ (impossible by (2)).
+
+Choose witnesses $c_1 \in f_w$, $c_2 \in f_u$, $c_3 \in f_v$ with $f_{uv} = \{c_1, \sigma(1)\} \notin\allowbreak \mathcal{M}_u \cup \mathcal{M}_v$, $f_{vw} = \{c_2, \sigma(2)\} \notin\allowbreak \mathcal{M}_v \cup \mathcal{M}_w$, and $f_{wu} = \{c_3, \sigma(3)\} \notin\allowbreak \mathcal{M}_w \cup \mathcal{M}_u$. Because the sets $f_u, f_v, f_w, \{\sigma(1)\},\allowbreak \{\sigma(2)\},\allowbreak \{\sigma(3)\}$ are pairwise disjoint, all disjointness conditions in (i), pairwise disjointness of $f_{uv}, f_{vw}, f_{wu}$, and distinctness conditions in (ii) (as $\sigma(j) \in R$) follow at once.
+\end{proof}
+
+\subsection{Strong Induction on Edge Count and Proof of Theorem~1.3}
+
+Before proving Theorem~1.3(a), note the finiteness reduction on vertices: given a finite loopless multigraph $M = (V, E, \mathrm{inc})$ with $d_M(v) \le 3$ for all $v \in V$, the set $V_{\mathrm{act}} = \bigcup_{e \in E} \mathrm{inc}(e)$ of incident endpoints is finite (of size at most $2|E|$), and restricting $M$ to $V_{\mathrm{act}}$ preserves all degrees, incidences, and $2$-tone edge $k$-colorings. Thus we may assume $V$ is finite. For any subset $S \subseteq E$, write $G(M, S)$ for the underlying simple graph on $V$ in which distinct $u, v \in V$ are adjacent if and only if $\mathrm{inc}(e) = \{u, v\}$ for some $e \in S$, and put $G_0 = G(M, E)$.
+
+\begin{proof}[Proof of Theorem~1.3]
+(a) Assuming without loss of generality that $V$ is finite, we prove by strong induction on $n = |E|$ that every finite loopless multigraph $M = (V, E, \mathrm{inc})$ with $d_M(v) \le 3$ for all $v \in V$ admits a $2$-tone edge $9$-coloring $f : E \to \binom{[9]}{2}$. If $n \le 4$, assign pairwise disjoint $2$-element subsets of $[2n] \subseteq [9]$ to the edges of $M$. Assume now that $n \ge 5$ and that the claim holds for all loopless subcubic multigraphs with strictly fewer than $n$ edges. We proceed through an exhaustive cascade of reductions.
+
+\emph{Step 1: Disconnected edge partition.} Suppose there exists a subset $A \subseteq V$ such that $E_1 = \{e \in E : \mathrm{inc}(e) \subseteq A\}$ and $E_2 = \{e \in E : \mathrm{inc}(e) \subseteq V \setminus A\}$ are both non-empty and satisfy $E = E_1 \sqcup E_2$. Then $|E_1|, |E_2| < n$, so by the induction hypothesis $M_1 = (V, E_1, \mathrm{inc}|_{E_1})$ and $M_2 = (V, E_2, \mathrm{inc}|_{E_2})$ admit $2$-tone edge $9$-colorings $f_1$ and $f_2$. Defining $f$ to equal $f_1$ on $E_1$ and $f_2$ on $E_2$ gives a $2$-tone edge $9$-coloring of $M$, since no edge shares a vertex with edges of both $E_1$ and $E_2$. Henceforth assume no such partition exists; equivalently, the active vertex set $V_+ = \{v \in V : d_M(v) > 0\}$ is connected in $G_0$.
+
+\emph{Step 2: Bridge reduction.} Suppose there exist $e_b \in E$ with $\mathrm{inc}(e_b) = \{u, v\}$ such that $u$ and $v$ lie in distinct connected components of $G(M, E \setminus \{e_b\})$. Let $A \subseteq V$ be the connected component of $u$ in $G(M, E \setminus \{e_b\})$; then $v \notin A$, and every edge $e \in E \setminus \{e_b\}$ falls into either $E_1 = \{e \in E \setminus \{e_b\} : \mathrm{inc}(e) \subseteq A\}$ or $E_2 = \{e \in E \setminus \{e_b\} : \mathrm{inc}(e) \subseteq V \setminus A\}$. Since $|E_1|, |E_2| \le n - 1 < n$, the induction hypothesis gives $2$-tone edge $9$-colorings $f_1$ of $M_1 = (V, E_1, \mathrm{inc}|_{E_1})$ and $f_2$ of $M_2 = (V, E_2, \mathrm{inc}|_{E_2})$.
+
+Let $I_u = \{e \in E_1 : u \in \mathrm{inc}(e)\}$ and $I_v = \{e \in E_2 : v \in \mathrm{inc}(e)\}$. Since $e_b$ is incident with both $u$ and $v$ and $d_M(u), d_M(v) \le 3$, we have $|I_u| \le 2$ and $|I_v| \le 2$. Set $C_u = \bigcup_{e \in I_u} f_1(e)$ and $C_v = \bigcup_{e \in I_v} f_2(e)$; since edges in $I_u$ (respectively $I_v$) are pairwise adjacent at $u$ (respectively $v$), $|C_u| = 2|I_u| \in \{0, 2, 4\}$ and $|C_v| = 2|I_v| \in \{0, 2, 4\}$. Choose a bijection $\pi : [9] \to [9]$ such that $\pi(C_v) \subseteq C_u$ (if $|C_v| \le |C_u|$) or $C_u \subseteq \pi(C_v)$ (if $|C_u| < |C_v|$), and replace $f_2$ by $f'_2 = \pi \circ f_2$ (still a $2$-tone edge $9$-coloring of $M_2$). Now $C = C_u \cup \pi(C_v)$ has cardinality $\max(|C_u|, |C_v|) \le 4$, so $R = [9] \setminus C$ has cardinality $|R| \ge 9 - 4 = 5$, and $\binom{|R|}{2} \ge \binom{5}{2} = 10$.
+
+To glue $f_1$ on $E_1$, $f'_2$ on $E_2$, and a choice $f(e_b) \in \binom{R}{2}$ on $e_b$:
+
+\begin{itemize}
+\item $f(e_b)$ is automatically disjoint from $f_1(e)$ for all $e \in I_u$ and from $f'_2(e)$ for all $e \in I_v$;
+\item for distance-$2$ distinctness across an edge of $I_u$ or $I_v$, $f(e_b)$ must avoid the colors of all edges in $J_u = \{e' \in E_1 \setminus I_u : \exists e \in I_u,\ \mathrm{inc}(e') \cap \mathrm{inc}(e) \ne \emptyset\}$ and $J_v = \{e' \in E_2 \setminus I_v : \exists e \in I_v,\ \mathrm{inc}(e') \cap \mathrm{inc}(e) \ne \emptyset\}$. Each $e \in I_u$ contributes at most $2$ other edges at its non-$u$ endpoint, so $|J_u| \le 2|I_u| \le 4$ and likewise $|J_v| \le 4$, giving at most $4 + 4 = 8 < 10 \le \binom{|R|}{2}$ forbidden pairs. Choosing $f(e_b) \in \binom{R}{2}$ outside $\{f_1(e') : e' \in J_u\} \cup \{f'_2(e') : e' \in J_v\}$, note finally that for any $e_1 \in I_u$ and $e_2 \in I_v$ (which are at distance $2$ across $e_b$), one also needs $f_1(e_1) \ne f'_2(e_2)$. To guarantee $f_1(e_1) \ne f'_2(e_2)$ for all $e_1 \in I_u$ and $e_2 \in I_v$ simultaneously, choose $\pi$ explicitly when mapping $C_v$ into $C_u$:
+\item if $|I_u| = 0$ or $|I_v| = 0$, the condition is vacuous;
+\item if $|I_u| = 2$, write $\{f_1(e) : e \in I_u\} =\allowbreak \{\{a_0, a_1\},\allowbreak \{a_2, a_3\}\}$: if $|I_v| = 1$ with $f_2(e) = \{b_0, b_1\}$, choose $\pi$ mapping $b_0 \mapsto a_0$ and $b_1 \mapsto a_2$ (so $\pi(f_2(e)) = \{a_0, a_2\} \notin \{\{a_0, a_1\},\allowbreak \{a_2, a_3\}\}$ and $\pi(C_v) \subseteq C_u$); if $|I_v| = 2$ with $\{f_2(e) : e \in I_v\} = \{\{b_0, b_1\},\allowbreak \{b_2, b_3\}\}$, choose $\pi$ mapping $(b_0, b_1, b_2, b_3) \mapsto (a_0, a_2, a_1, a_3)$ (so $\{\pi(f_2(e)) : e \in I_v\} = \{\{a_0, a_2\},\allowbreak \{a_1, a_3\}\}$ is disjoint from $\{\{a_0, a_1\},\allowbreak \{a_2, a_3\}\}$ while $\pi(C_v) = C_u$, keeping $|C| = 4$ and $|R| = 5$);
+\item if $|I_u| = 1$ and $|I_v| = 2$, do the symmetric cross-mapping $C_u \subseteq \pi(C_v)$ ($|C| = 4$, $|R| = 5$);
+\item if $|I_u| = |I_v| = 1$, say $f_1(e_1) = \{a_0, a_1\}$ and $f_2(e_2) = \{b_0, b_1\}$, choose $\pi$ mapping $b_0 \mapsto a_0$ and $b_1 \mapsto a_2 \notin \{a_0, a_1\}$, giving $f'_2(e_2) = \{a_0, a_2\} \ne \{a_0, a_1\}$, $|C| = |\{a_0, a_1, a_2\}| = 3$, $|R| = 6$, and $\binom{6}{2} = 15 > 4 \ge |J_u| + |J_v|$.
+\end{itemize}
+In every case $f$ is a $2$-tone edge $9$-coloring of $M$. Henceforth assume $M$ has no bridge.
+
+\emph{Step 3: Parallel-edge reduction.} Suppose there exist distinct $e_1, e_2 \in E$ with $\mathrm{inc}(e_1) = \mathrm{inc}(e_2) = \{u, v\}$. No third edge $e_3 \in E \setminus \{e_1, e_2\}$ can have $\mathrm{inc}(e_3) = \{u, v\}$, because $d_M(u), d_M(v) \le 3$ would then isolate $\{e_1, e_2, e_3\}$ on $A = \{u, v\}$, violating Step 1 (since $n \ge 5 > 3$). Delete $e_2$ and apply the induction hypothesis to $M' = (V, E \setminus \{e_2\}, \mathrm{inc}|_{E \setminus \{e_2\}})$ to obtain a $2$-tone edge $9$-coloring $f_0$. Let $J = \{e \in E \setminus \{e_1, e_2\} : \mathrm{inc}(e) \cap \{u, v\} \ne \emptyset\}$. Since $d_M(u), d_M(v) \le 3$, each of $u, v$ contributes at most one edge to $J$, so $|J| \le 2$, and the color union $C = \bigcup_{e \in J} f_0(e)$ has $|C| \le 4$, leaving $U = [9] \setminus C$ of size $|U| \ge 5$. For each $x \in \{u, v\}$, if a unique edge $g_x \in J$ meets $x$ at $x$ and has other endpoint $x'$, let $\mathcal{M}_x = \{f_0(e') : e' \in E \setminus (\{e_1, e_2\} \cup \{g_x\}),\ x' \in \mathrm{inc}(e')\}$ (and $\mathcal{M}_x = \emptyset$ if no edge of $J$ meets $x$); then $\mathcal{M}_u$ and $\mathcal{M}_v$ are matching families of size at most $2$ (since no third edge has endpoints $\{u, v\}$, each edge of $J$ meets only one of $u, v$; even if $J = \{u x', v x'\}$ shares a common outside vertex $x'$, both $\mathcal{M}_u$ and $\mathcal{M}_v$ remain matching families of size at most $2$), so $\mathcal{B} = \mathcal{M}_u \cup \mathcal{M}_v$ is admissible. By Lemma~3.1(b), since $|U| \ge 5 \ge 4$, there exist disjoint $A_1, A_2 \in \binom{U}{2} \setminus \mathcal{B}$. Redefining $f(e_1) = A_1$, $f(e_2) = A_2$, and $f(e) = f_0(e)$ for all $e \in E \setminus \{e_1, e_2\}$ yields a $2$-tone edge $9$-coloring of $M$ (changing $f_0(e_1)$ to $A_1$ keeps all edges of $E \setminus \{e_1, e_2\}$ valid, makes $A_1, A_2$ mutually disjoint and disjoint from $f_0(e)$ for all $e \in J$, and keeps $A_1, A_2 \notin\allowbreak \mathcal{M}_u \cup \mathcal{M}_v$ for all distance-$2$ pairs through $J$).
+
+Henceforth $\mathrm{inc} : E \to \binom{V}{2}$ is injective, so $M$ is a simple graph $G_0$ with $d_{G_0}(v) = d_M(v) \le 3$ for all $v \in V$, connected on $V_+$ and bridgeless (in particular, $d_{G_0}(v) \in \{2, 3\}$ for every $v \in V_+$, since a degree-$1$ edge is a bridge).
+
+\emph{Step 4: $K_4$ component.} Suppose $G_0$ contains four pairwise adjacent vertices $u, v, w, z$. Because $\Delta(G_0) \le 3$, no edge of $G_0$ leaves $\{u, v, w, z\}$, so by Step 1 all edges of $M$ lie inside $\{u, v, w, z\}$ (the $6$ edges of $K_4$). Assign
+
+\begin{equation}
+\begin{aligned}
+f(uv) &= \{0, 1\}, & f(uw) &= \{3, 4\}, & f(uz) &= \{6, 7\}, \\
+f(wz) &= \{0, 2\}, & f(vz) &= \{3, 5\}, & f(vw) &= \{6, 8\}.
+\end{aligned} \tag{8}
+\end{equation}
+The three pairs of opposite edges partition the $9$ colors into three disjoint $3$-color blocks $\{0, 1, 2\}$, $\{3, 4, 5\}$, $\{6, 7, 8\}$: any two adjacent edges belong to distinct blocks and are therefore disjoint, while all six assigned $2$-sets are pairwise distinct. Hence $f$ is a $2$-tone edge $9$-coloring of $M$. Assume henceforth that $G_0$ is $K_4$-free.
+
+\emph{Step 5: Diamond contraction.} Suppose $G_0$ contains a diamond on four distinct vertices $D_4 = \{u, v, w, z\}$ with $uv, uw, vw, uz, vz \in E(G_0)$ (and $wz \notin E(G_0)$ by Step 4). Then $d_{G_0}(u) = d_{G_0}(v) = 3$, so all edges touching $u$ or $v$ lie in $D_4$, while each of $w, z$ has degree $2$ or $3$ with at most one external edge leaving $D_4$. Let $E_D = \{uv, uw, vw, uz, vz\}$ ($|E_D| = 5$).
+
+\begin{itemize}
+\item If neither $w$ nor $z$ has an external edge, $E = E_D$ restricts (8) to $E_D$.
+\item Because $M$ is bridgeless, it is impossible for only one of $w, z$ to have an external edge (that single external edge would separate $D_4$ from $V_+ \setminus D_4$).
+\item Thus $w$ has a unique external edge $e_w = w w'$ ($w' \notin D_4$) and $z$ has a unique external edge $e_z = z z'$ ($z' \notin D_4$). Notice $w' = z'$ is permitted. Form the contracted loopless multigraph $M' = (V', E', \mathrm{inc}')$ with $E' = E \setminus E_D$ ($|E'| = n - 5 < n$) by identifying $w$ and $z$ into a single vertex $w$ (deleting $u, v, z$ and redirecting $e_z$ from $\{z, z'\}$ to $\{w, z'\}$, which is loopless since $z' \notin D_4$; if $w' = z'$, then $e_w$ and $e_z$ become parallel edges between $w$ and $w'$). In $M'$, we have $d_{M'}(w) = 2 \le 3$ (just $e_w$ and $e_z$) and $d_{M'}(x) = d_M(x) \le 3$ for all other vertices. By the induction hypothesis, $M'$ admits a $2$-tone edge $9$-coloring $f'$. Because $e_w$ and $e_z$ share endpoint $w$ in $M'$, the $2$-sets $f_w = f'(e_w)$ and $f_z = f'(e_z)$ are disjoint. Moreover, $\mathcal{M}_w = \{f'(e) : e \in E' \setminus \{e_w\},\ w' \in \mathrm{inc}(e)\}$ and $\mathcal{M}_z = \{f'(e) : e \in E' \setminus \{e_z\},\ z' \in \mathrm{inc}(e)\}$ are matching families (of size at most $2$; note that if $w' = z'$, $e_z \in \mathcal{M}_w$ and $e_w \in \mathcal{M}_z$ are also disjoint from the other edge at $w'$). Apply Lemma~3.4 to $(f_w, f_z, \mathcal{M}_w, \mathcal{M}_z)$ to assign $f(uw), f(vw), f(uz), f(vz), f(uv)$, and keep $f(e) = f'(e)$ for all $e \in E'$. Every incidence and distance-$2$ constraint inside $E_D$, between $E_D$ and $E'$ (across $e_w$, $e_z$, or an edge of $E_D$), and inside $E'$ (including $f'(e_w) \ne f'(e_z)$ and, for any $e \in E' \setminus \{e_w, e_z\}$ meeting $w'$ or $z'$, distinctness inherited from $M'$ where $e_w$ and $e_z$ already shared $w$) holds. Thus $f$ is a $2$-tone edge $9$-coloring of $M$.
+\end{itemize}
+Henceforth $G_0$ is diamond-free.
+
+\emph{Step 6: Triangle contraction.} Suppose $G_0$ contains a triangle $T_3 = \{u, v, w\}$ with edge set $E_T = \{uv, vw, wu\}$. Each vertex $x \in T_3$ has at most one external edge $e_x = x x'$ with $x' \notin T_3$ (and if $x$ and $y$ in $T_3$ both have external edges, $x' \ne y'$ because $G_0$ is diamond-free). Form $M'$ on edge set $E' = E \setminus E_T$ ($|E'| = n - 3 < n$) by contracting $T_3$ into a single vertex $u$ (redirecting each existing external edge $x x'$ to $u x'$, loopless because $x' \notin T_3$). In $M'$, $d_{M'}(u) \le 3$ (at most the three external edges $e_u, e_v, e_w$) and $d_{M'}(q) = d_M(q) \le 3$ for all $q \notin T_3$. By the induction hypothesis, $M'$ admits a $2$-tone edge $9$-coloring $f'$. The colors of the existing external edges among $\{e_u, e_v, e_w\}$ are pairwise disjoint $2$-sets (as they share $u$ in $M'$); extend them to three pairwise disjoint $2$-sets $f_u, f_v, f_w \in \binom{[9]}{2}$ by picking arbitrary disjoint $2$-sets from the remaining colors of $[9]$ for any vertex $x \in T_3$ lacking an external edge. For each $x \in T_3$, set $\mathcal{M}_x = \{f'(e) : e \in E' \setminus \{e_x\},\ x' \in \mathrm{inc}(e)\}$ if $e_x$ exists, and $\mathcal{M}_x = \emptyset$ otherwise; each $\mathcal{M}_x$ is a matching family of cardinality at most $2$. Apply Lemma~3.5 to obtain $f(uv), f(vw), f(wu) \in \binom{[9]}{2}$ and keep $f(e) = f'(e)$ for $e \in E'$. Every adjacency and distance-$2$ condition holds (in particular, two external edges $e_x, e_y$ at distance $2$ across $xy \in E_T$ were adjacent at $u$ in $M'$, so $f'(e_x) \cap f'(e_y) = \emptyset$ implies $f'(e_x) \ne f'(e_y)$, while $f(uv) \notin\allowbreak \mathcal{M}_u \cup \mathcal{M}_v \cup \{f_w\}$ resolves all distance-$2$ pairs involving $uv$, and similarly for $vw, wu$).
+
+\emph{Step 7: Connected bridgeless triangle-free simple subcubic graph via vertex doubling.} After Steps 1--6, the induced graph $G = G_0[V_+]$ is a finite, non-empty, connected, bridgeless, triangle-free simple graph with $d_G(v) \in \{2, 3\}$ for every $v \in V_+$. Let $S_2 = \{v \in V_+ : d_G(v) = 2\}$. If $S_2 = \emptyset$, then $G$ is cubic, triangle-free, and bridgeless, so Proposition~3.3 produces a $2$-tone edge $9$-coloring of $G$ (and hence of $M$).
+
+If $S_2 \ne \emptyset$, construct the doubled graph $\widehat{G}$ on $\{0, 1\} \times V_+$ with adjacency: $(b_1, x)$ and $(b_2, y)$ are adjacent if either $b_1 = b_2$ and $xy \in E(G)$, or $b_1 \ne b_2$ and $x = y \in S_2$. Then:
+
+\begin{enumerate}
+\item $\widehat{G}$ is cubic: if $x \in S_2$, then $d_{\widehat{G}}(b, x) = d_G(x) + 1 = 3$; if $x \notin S_2$, then $d_{\widehat{G}}(b, x) = d_G(x) = 3$.
+\item $\widehat{G}$ is triangle-free: among any three vertices of $\widehat{G}$, if all three share the same first coordinate $b$ they do not form a triangle because $G$ is triangle-free; otherwise some two share $b$ and the third has $1 - b$, requiring the third vertex to be adjacent to two distinct vertices $(b, x)$ and $(b, y)$, impossible since cross-edges only join $(0, z)$ to $(1, z)$.
+\item $\widehat{G}$ has at most one bridge: no intra-copy edge $e = \{(b, x), (b, y)\}$ is a bridge, because $xy$ is not a bridge of $G$, so a path in $G - xy$ from $x$ to $y$ lifts to copy $b$ in $\widehat{G} - e$. For a cross-edge $e_z = \{(0, z), (1, z)\}$ ($z \in S_2$), if there exists any second vertex $z' \in S_2 \setminus \{z\}$, concatenating a path from $(0, z)$ to $(0, z')$ in copy $0$, the cross-edge $\{(0, z'), (1, z')\}$, and a path from $(1, z')$ to $(1, z)$ in copy $1$ connects $(0, z)$ to $(1, z)$ in $\widehat{G} - e_z$. Thus a cross-edge $e_z$ is a bridge only when $S_2 = \{z\}$, leaving at most one bridge in $\widehat{G}$.
+\end{enumerate}
+By Proposition~3.3, $\widehat{G}$ admits a $2$-tone edge $9$-coloring $\widehat{f}$. Since $x \mapsto (0, x)$ is an injective graph homomorphism $G \hookrightarrow \widehat{G}$, setting $f(xy) = \widehat{f}((0, x)(0, y))$ gives a $2$-tone edge $9$-coloring of $G$ and hence of $M$. This completes the induction and proves Theorem~1.3(a).
+
+(b) Let $G = (V, E)$ be any (finite or infinite) subcubic simple graph. For every finite subset $S \subseteq V$, the induced subgraph $G[S]$ is finite and satisfies $d_{G[S]}(v) \le d_G(v) \le 3$ for all $v \in S$. Applying part (a) to the canonical loopless multigraph $M(G[S])$ yields a $2$-tone edge $9$-coloring of $G[S]$. By Lemma~2.3 (with $k = 9$), $G$ admits a $2$-tone edge $9$-coloring, so $\tau'_2(G) \le 9$.
+
+(c) Every cubic simple graph $G$ is subcubic, so $\tau'_2(G) \le 9$ by (b). If $v \in V(G)$ exists, then $N_G(v) = \{u_1, u_2, u_3\}$ has size $3$, and in any $2$-tone edge $k$-coloring $f$ of $G$, the three $2$-sets $f(v u_1), f(v u_2), f(v u_3) \subseteq [k]$ are pairwise disjoint, giving $k \ge |f(v u_1) \cup f(v u_2) \cup f(v u_3)| = 6$; hence $6 \le \tau'_2(G) \le 9$.
+\end{proof}
+
+\section{Two-Tone Edge Eight-Coloring of Claw-Free K4-Free Subcubic Graphs}
+
+Throughout this section we work in the $8$-color palette $[8] = \{0, 1, \ldots, 7\}$. Matching families $\mathcal{M} \subseteq \binom{[8]}{2}$ are defined exactly as in Section~3.1: any two distinct members of $\mathcal{M}$ are disjoint, so for every color $x \in [8]$ and subset $R \subseteq [8]$ with $x \notin R$, at most one $r \in R$ satisfies $\{x, r\} \in \mathcal{M}$. Consequently, for any two matching families $\mathcal{M}_1, \mathcal{M}_2 \subseteq \binom{[8]}{2}$ and any $x_1, x_2 \in [8] \setminus R$,
+
+\begin{equation}
+|\{r \in R : \{x_1, r\} \notin\allowbreak \mathcal{M}_1 \text{ and } \{x_2, r\} \notin\allowbreak \mathcal{M}_2\}| \ge |R| - 2. \tag{9}
+\end{equation}
+
+\subsection{Eight-Color Palette Lemmas for Diamond Smoothing and Leader-Bit Triangles}
+
+\begin{lemma}[Eight-color diamond-smoothing lift]
+Let $e_u, e_v \in \binom{[8]}{2}$ satisfy $e_u \ne e_v$, and let $\mathcal{M}_u, \mathcal{M}_v \subseteq \binom{[8]}{2}$ be matching families. There exist five $2$-element sets $f_{uw}, f_{uz}, f_{vw}, f_{vz}, f_{wz} \in \binom{[8]}{2}$ such that:
+(i) $\{e_u, f_{uw}, f_{uz}\}$ are pairwise disjoint, $\{e_v, f_{vw}, f_{vz}\}$ are pairwise disjoint, $\{f_{wz}, f_{uw}, f_{vw}\}$ are pairwise disjoint, and $\{f_{wz}, f_{uz}, f_{vz}\}$ are pairwise disjoint;
+(ii) $f_{uw}, f_{uz} \notin\allowbreak \mathcal{M}_u$ and $f_{vw}, f_{vz} \notin\allowbreak \mathcal{M}_v$; and
+(iii) $f_{uw} \ne f_{vz}$, $f_{uz} \ne f_{vw}$, $f_{uw}, f_{uz} \ne e_v$, $f_{vw}, f_{vz} \ne e_u$, and $f_{wz} \notin \{e_u, e_v\}$.
+\end{lemma}
+
+\begin{proof}
+Set $R = [8] \setminus (e_u \cup e_v)$. Since $|e_u| = |e_v| = 2$ and $e_u \ne e_v$, either $e_u \cap e_v = \emptyset$ ($|R| = 4$) or $|e_u \cap e_v| = 1$ ($|R| = 5$).
+
+\emph{Case 1: $e_u \cap e_v = \emptyset$.} Write $e_u = \{a_0, a_1\}$ and $e_v = \{b_0, b_1\}$, so $|R| = 4$. By (9), since $|R| - 2 = 2 > 0$, there exists $r_1 \in R$ with $\{b_0, r_1\} \notin\allowbreak \mathcal{M}_u$ and $\{a_1, r_1\} \notin\allowbreak \mathcal{M}_v$. Set $R_1 = R \setminus \{r_1\}$ ($|R_1| = 3$); by (9) again, since $|R_1| - 2 = 1 > 0$, there exists $r_2 \in R_1$ with $\{b_1, r_2\} \notin\allowbreak \mathcal{M}_u$ and $\{a_0, r_2\} \notin\allowbreak \mathcal{M}_v$. Write the remaining $2$-set as $R \setminus \{r_1, r_2\} = \{r_3, r_4\}$, so $(a_0,\allowbreak a_1,\allowbreak b_0,\allowbreak b_1,\allowbreak r_1,\allowbreak r_2,\allowbreak r_3,\allowbreak r_4)$ is a permutation of $[8]$, and define
+
+\begin{equation}
+f_{uw} = \{b_0, r_1\}, \quad f_{uz} = \{b_1, r_2\}, \quad f_{vw} = \{a_0, r_2\}, \quad f_{vz} = \{a_1, r_1\}, \quad f_{wz} = \{r_3, r_4\}. \tag{10}
+\end{equation}
+Condition (ii) holds by choice of $r_1, r_2$. All twelve disjointness relations in (i) and all eight distinctness relations in (iii) are immediate from pairwise distinctness of $(a_0,\allowbreak a_1,\allowbreak b_0,\allowbreak b_1,\allowbreak r_1,\allowbreak r_2,\allowbreak r_3,\allowbreak r_4)$.
+
+\emph{Case 2: $|e_u \cap e_v| = 1$.} Write $e_u = \{c, a\}$ and $e_v = \{c, b\}$ with $c, a, b$ pairwise distinct, so $|R| = 5$. Note that for any $S \subseteq [8]$ of size $|S| \ge 2$, matching family $\mathcal{M}$, and $x \in [8] \setminus S$, at most one $r \in S$ lies in $\{r : \{x, r\} \in \mathcal{M}\}$, so there exists $r \in S$ with $\{x, r\} \notin \mathcal{M}$. Choose five elements of $R$ sequentially:
+
+\begin{enumerate}
+\item $r_0 \in R$ ($|R| = 5 \ge 2$) with $\{b, r_0\} \notin\allowbreak \mathcal{M}_u$;
+\item $r_1 \in R \setminus \{r_0\}$ (size $4 \ge 2$) with $\{a, r_1\} \notin\allowbreak \mathcal{M}_v$;
+\item $r_2 \in R \setminus \{r_0, r_1\}$ (size $3 \ge 2$) with $\{r_1, r_2\} \notin\allowbreak \mathcal{M}_u$ (since $r_1 \notin R \setminus \{r_0, r_1\}$);
+\item $r_3 \in R \setminus \{r_0, r_1, r_2\}$ (size $2$) with $\{r_0, r_3\} \notin\allowbreak \mathcal{M}_v$ (since $r_0 \notin R \setminus \{r_0, r_1, r_2\}$);
+\item let $r_4$ be the unique element of $R \setminus \{r_0, r_1, r_2, r_3\}$.
+\end{enumerate}
+Thus $(c, a, b, r_0, r_1, r_2, r_3, r_4)$ is a permutation of $[8]$. Define
+
+\begin{equation}
+f_{uw} = \{b, r_0\}, \quad f_{uz} = \{r_1, r_2\}, \quad f_{vw} = \{a, r_1\}, \quad f_{vz} = \{r_0, r_3\}, \quad f_{wz} = \{c, r_4\}. \tag{11}
+\end{equation}
+Condition (ii) holds by steps 1--4; at $u$, $\{c, a\},\allowbreak \{b, r_0\},\allowbreak \{r_1, r_2\}$ are pairwise disjoint; at $v$, $\{c, b\},\allowbreak \{a, r_1\},\allowbreak \{r_0, r_3\}$ are pairwise disjoint; at $w$, $\{c, r_4\},\allowbreak \{b, r_0\},\allowbreak \{a, r_1\}$ are pairwise disjoint; at $z$, $\{c, r_4\},\allowbreak \{r_1, r_2\},\allowbreak \{r_0, r_3\}$ are pairwise disjoint; and all eight non-equalities in (iii) hold immediately (for example, $b \in f_{uw} \setminus f_{vz}$, $r_2 \in f_{uz} \setminus f_{vw}$, and $r_4 \in f_{wz} \setminus (e_u \cup e_v)$).
+\end{proof}
+
+We next establish the leader-bit triangle-fill lemma. First record an elementary transversal fact: if $A_0, A_1, A_2$ are finite sets each of cardinality at least $2$, then either there exist pairwise distinct $s_0 \in A_0, s_1 \in A_1, s_2 \in A_2$, or $A_0 = A_1 = A_2$ with $|A_2| = 2$. Indeed, if $|A_2| \ge 3$, pick any $s_0 \in A_0$, any $s_1 \in A_1 \setminus \{s_0\}$, and any $s_2 \in A_2 \setminus \{s_0, s_1\}$; if $|A_2| = 2$ and some $s_0 \in A_i \setminus A_2$ exists ($i \in \{0, 1\}$), pick $s_{1-i} \in A_{1-i} \setminus \{s_0\}$ and $s_2 \in A_2 \setminus \{s_{1-i}\}$ (which is also $\ne s_0$ since $s_0 \notin A_2$); otherwise $A_0, A_1 \subseteq A_2$ and $|A_0|, |A_1| \ge 2 = |A_2|$ forces $A_0 = A_1 = A_2$.
+
+For $a \in [4]$, write $h(a) = 4 + a \in \{4, 5, 6, 7\}$ for the corresponding high color, and identify leader bits $\ell \in \{0, 1\} \subseteq [8]$ directly with colors $0$ and $1$.
+
+\begin{lemma}[Eight-color leader-bit triangle fill]
+Let $\ell_0, \ell_1, \ell_2 \in \{0, 1\}$, let $(a_0, a_1, a_2, q)$ be a permutation of $\{0, 1, 2, 3\}$, and let $\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2 \subseteq \binom{[8]}{2}$ be matching families such that for every $i \in \{0, 1, 2\}$, if $\ell_i = 1$ then $0 \in A$ for all $A \in \mathcal{M}_i$. There exist pairwise disjoint $e_0, e_1, e_2 \in \binom{[8]}{2}$ such that for all distinct $i, j \in \{0, 1, 2\}$:
+\end{lemma}
+
+\begin{equation}
+e_i \cap \{\ell_j, h(a_j)\} = \emptyset, \qquad e_i \notin\allowbreak \mathcal{M}_j, \qquad e_i \ne \{\ell_i, h(a_i)\}. \tag{12}
+\end{equation}
+\begin{proof}
+By permuting the indices $\{0, 1, 2\}$, we may assume that either $\ell_0 = \ell_1 = 0$ (when at least two bits are $0$) or $\ell_1 = \ell_2 = 1$ (when at least two bits are $1$). Set $Q = \{2, 3, h(q)\}$ ($|Q| = 3$) and $Q' = \{1, 2, 3, h(q)\} = Q \cup \{1\}$ ($|Q'| = 4$). Note that $0 \notin Q'$ and $h(a_i) \notin Q'$ for all $i \in \{0, 1, 2\}$. Consequently:
+
+\begin{itemize}
+\item whenever $\ell_j = 1$, \emph{no} pair $\{s, h(a_i)\}$ with $s \in Q'$ and \emph{no} pair $\{z_0, z_1\} \subseteq Q'$ can belong to $\mathcal{M}_j$ (because every member of $\mathcal{M}_j$ contains $0$, whereas $Q' \cup \{h(a_0), h(a_1), h(a_2)\} = [8] \setminus \{0\}$ omits $0$);
+\item whenever $s \in Q$, $s \notin \{\ell_j, h(a_j)\}$ for every $j \in \{0, 1, 2\}$ (since $\ell_j \in \{0, 1\}$ and $Q \cap \{0, 1\} = \emptyset$), and when $\ell_j = 0$, every $s \in Q'$ satisfies $s \ne \ell_j$.
+\end{itemize}
+We analyze the four patterns $(\ell_0, \ell_1, \ell_2) \in \{(0, 0, 0), (0, 0, 1), (0, 1, 1), (1, 1, 1)\}$.
+
+\emph{Case 1: $(\ell_0, \ell_1, \ell_2) = (0, 0, 0)$.} For each $i \in \{0, 1, 2\}$ (with $\{j, r\} = \{0, 1, 2\} \setminus \{i\}$), set $A_i = \{s \in Q' : \{s, h(a_i)\} \notin\allowbreak \mathcal{M}_j \cup \mathcal{M}_r\}$. By (9), $|A_i| \ge |Q'| - 2 = 2$. By the transversal fact:
+
+\begin{itemize}
+\item If pairwise distinct $s_0 \in A_0, s_1 \in A_1, s_2 \in A_2$ exist, set $e_i = \{s_i, h(a_i)\}$ for $i = 0, 1, 2$. Since $s_0, s_1, s_2 \in Q' \subseteq [8] \setminus \{0\}$ are distinct from one another and from $h(a_0), h(a_1), h(a_2)$, all conditions in (12) hold (including $e_i \ne \{0, h(a_i)\}$ since $s_i \ne 0$).
+\item Otherwise $A_0 = A_1 = A_2 = \{s_0, s_1\} \subseteq Q'$ has size $2$. Write $Q' \setminus \{s_0, s_1\} = \{z_0, z_1\}$. Since $z_0, z_1 \notin A_2$, each of $\{z_0, h(a_2)\}$ and $\{z_1, h(a_2)\}$ lies in $\mathcal{M}_0 \cup \mathcal{M}_1$. Because neither matching family can contain both (they share $h(a_2)$), one lies in $\mathcal{M}_0$ and the other lies in $\mathcal{M}_1$; say $\{z_0, h(a_2)\} \in \mathcal{M}_0$ and $\{z_1, h(a_2)\} \in \mathcal{M}_1$. Then $\{z_0, z_1\} \notin\allowbreak \mathcal{M}_0$ (it shares $z_0$ with $\{z_0, h(a_2)\} \in \mathcal{M}_0$) and $\{z_0, z_1\} \notin\allowbreak \mathcal{M}_1$ (it shares $z_1$ with $\{z_1, h(a_2)\} \in \mathcal{M}_1$). Setting $e_0 = \{s_0, h(a_0)\}$, $e_1 = \{s_1, h(a_1)\}$, and $e_2 = \{z_0, z_1\}$ satisfies every relation in (12) (in particular $e_2 \subseteq Q'$ omits $0$ and $h(a_2)$, so $e_2 \ne \{0, h(a_2)\}$).
+\end{itemize}
+\emph{Case 2: $(\ell_0, \ell_1, \ell_2) = (0, 0, 1)$.} Since $\ell_2 = 1$, no pair in $[8] \setminus \{0\}$ belongs to $\mathcal{M}_2$. For $e_0$ (which meets legs $1, 2$ and must avoid $\ell_2 = 1$), restrict to $Q$: set $A_0 = \{s \in Q : \{s, h(a_0)\} \notin\allowbreak \mathcal{M}_1\}$, which has $|A_0| \ge |Q| - 1 = 2$ (as $\mathcal{M}_2$ is automatically avoided). For $e_1$ (meeting legs $0, 2$), set $A_1 = \{s \in Q : \{s, h(a_1)\} \notin\allowbreak \mathcal{M}_0\}$, which also has $|A_1| \ge |Q| - 1 = 2$. For $e_2$ (meeting legs $0, 1$, which have $\ell_0 = \ell_1 = 0$, and needing $e_2 \ne \{1, h(a_2)\}$), set $A_2 = \{s \in Q : \{s, h(a_2)\} \notin\allowbreak \mathcal{M}_0 \cup \mathcal{M}_1\}$.
+
+By (9), $|A_2| \ge |Q| - 2 = 1$, so choose $s_2 \in A_2$, and then choose $s_0 \in A_0 \setminus \{s_2\}$ (possible since $|A_0| \ge 2$). If $A_1 \setminus \{s_0, s_2\} \ne \emptyset$, choose $s_1$ therein and set $e_i = \{s_i, h(a_i)\}$ for $i = 0, 1, 2$. If $A_1 \setminus \{s_0, s_2\} = \emptyset$, then $A_1 = \{s_0, s_2\}$: if $A_0 \setminus \{s_0, s_2\} \ne \emptyset$, choose $s'_0$ therein and set $e_0 = \{s'_0, h(a_0)\}$, $e_1 = \{s_0, h(a_1)\}$, and $e_2 = \{s_2, h(a_2)\}$; otherwise $A_0 = A_1 = \{s_0, s_2\}$, so writing $Q \setminus \{s_0, s_2\} = \{z\}$ we have $\{z, h(a_0)\} \in \mathcal{M}_1$ and $\{z, h(a_1)\} \in \mathcal{M}_0$. Since $\mathcal{M}_0$ and $\mathcal{M}_1$ are matching families, $\{1, z\} \notin\allowbreak \mathcal{M}_0$ (it shares $z$ with $\{z, h(a_1)\} \in \mathcal{M}_0$) and $\{1, z\} \notin\allowbreak \mathcal{M}_1$ (it shares $z$ with $\{z, h(a_0)\} \in \mathcal{M}_1$). Setting $e_0 = \{s_0, h(a_0)\}$, $e_1 = \{s_2, h(a_1)\}$, and $e_2 = \{1, z\}$ (which is disjoint from $\{0, h(a_0)\}$ and $\{0, h(a_1)\}$, disjoint from $e_0$ and $e_1$, and distinct from $\{1, h(a_2)\}$ because $z \in Q$ implies $z \ne h(a_2)$) satisfies every relation in (12).
+
+\emph{Case 3: $(\ell_0, \ell_1, \ell_2) = (0, 1, 1)$.} Since $\ell_1 = \ell_2 = 1$, every pair inside $[8] \setminus \{0\}$ automatically avoids both $\mathcal{M}_1$ and $\mathcal{M}_2$. Write $Q = \{q_0, q_1, q_2\}$. Because $\mathcal{M}_0$ is a matching family, at most one $s \in Q$ satisfies $\{s, h(a_1)\} \in \mathcal{M}_0$, so pick $s_1 \in Q$ with $\{s_1, h(a_1)\} \notin\allowbreak \mathcal{M}_0$. From the $2$-set $Q \setminus \{s_1\}$, at most one $s$ satisfies $\{s, h(a_2)\} \in \mathcal{M}_0$, so pick $s_2 \in Q \setminus \{s_1\}$ with $\{s_2, h(a_2)\} \notin\allowbreak \mathcal{M}_0$, and let $s_0$ be the remaining element of $Q \setminus \{s_1, s_2\}$. Setting $e_i = \{s_i, h(a_i)\}$ for $i = 0, 1, 2$ satisfies every relation in (12) ($e_0$ automatically avoids $\mathcal{M}_1 \cup \mathcal{M}_2$, $e_1$ avoids $\mathcal{M}_0 \cup \mathcal{M}_2$, $e_2$ avoids $\mathcal{M}_0 \cup \mathcal{M}_1$, and $s_i \in Q$ is disjoint from $\{0, 1\}$).
+
+\emph{Case 4: $(\ell_0, \ell_1, \ell_2) = (1, 1, 1)$.} Write $Q = \{s_0, s_1, s_2\}$ and set $e_i = \{s_i, h(a_i)\}$ for $i = 0, 1, 2$; since $0 \notin e_i$, each $e_i$ avoids $\mathcal{M}_0 \cup \mathcal{M}_1 \cup \mathcal{M}_2$, and since $Q \cap \{1\} = \emptyset$, all conditions in (12) hold.
+\end{proof}
+
+\subsection{The Diamond-Free Base Case, Local Reductions, and Proof of Theorem~1.4}
+
+\begin{proposition}[Diamond-free base case]
+Let $G = (V, E)$ be a finite simple graph that is claw-free, $K_4$-free, and diamond-free, satisfies $d_G(v) \in \{2, 3\}$ for every $v \in V$, and has no two adjacent vertices of degree $2$. Then $\tau'_2(G) \le 8$.
+\end{proposition}
+
+\begin{proof}
+Call $v \in V$ a \emph{triangle vertex} if $v$ lies in at least one triangle of $G$. Every degree-$3$ vertex $v$ is a triangle vertex: its three distinct neighbors cannot be pairwise non-adjacent because $G$ is claw-free, so some two are adjacent and form a triangle with $v$. Furthermore, because $G$ is diamond-free, every triangle vertex $v$ lies in a \emph{unique} triangle $T(v)$: if $\{v, a, b\}$ and $\{v, a', b'\}$ are triangles, then since $d_G(v) \le 3$ the two pairs $\{a, b\}$ and $\{a', b'\}$ inside $N_G(v)$ share a vertex, say $a = a'$, and if $b \ne b'$ then $(v, a; b, b')$ would be a diamond, impossible. Thus the family $\mathcal{T}$ of triangles of $G$ consists of pairwise vertex-disjoint $3$-sets, and partitioning $V$ into the triangles $T \in \mathcal{T}$ together with singletons $\{x\}$ for non-triangle vertices $x$ gives a map $\gamma : V \to 2^V$ ($\gamma(v) = T(v)$ if $v$ is a triangle vertex, $\gamma(v) = \{v\}$ otherwise) whose fibers are pairwise disjoint.
+
+Let $E_0 = \{uv \in E : \gamma(u) \ne \gamma(v)\}$ be the set of non-triangle edges of $G$. Form the contracted loopless multigraph $M = (2^V, E_0, \mathrm{inc})$ with $\mathrm{inc}(uv) = \{\gamma(u), \gamma(v)\}$ (loopless by definition of $E_0$). Every triangle vertex $v$ has two neighbors inside $T(v)$ and $d_G(v) \le 3$, hence is incident with at most one edge of $E_0$; summing over the three vertices of $T \in \mathcal{T}$ gives $d_M(T) \le 3$. Every non-triangle vertex $x$ has $d_G(x) = 2$ (as all degree-$3$ vertices are triangle vertices), so $d_M(\{x\}) = 2 \le 3$. All other subsets $S \in 2^V$ have $d_M(S) = 0$. By Corollary~2.6, $M$ admits a proper $4$-edge-coloring $\alpha : E_0 \to [4]$.
+
+Consider any non-triangle vertex $x \in V$. We know $d_G(x) = 2$, say $N_G(x) = \{u_1, u_2\}$ ($u_1 \ne u_2$), and $u_1 u_2 \notin E$ (otherwise $x$ would be a triangle vertex). Both $x u_1$ and $x u_2$ lie in $E_0$, and neither $u_1$ nor $u_2$ is a non-triangle vertex (otherwise $x$ and $u_j$ would be two adjacent vertices of degree $2$, contradicting the hypothesis). Choose one of the two edges at $x$, say $e_*(x) = x u_1$, as the designated \emph{leader edge} of $x$. Because no edge of $E_0$ joins two non-triangle vertices, every edge $e \in E_0$ contains at most one non-triangle vertex. Define the leader bit $\ell : E_0 \to \{0, 1\}$ by $\ell(e) = 1$ if $e = e_*(x)$ for the unique non-triangle vertex $x \in e$, and $\ell(e) = 0$ otherwise. Define the initial coloring on $E_0$ by
+
+\begin{equation}
+f_0(e) = \{\ell(e), h(\alpha(e))\} \in \binom{[8]}{2} \qquad (e \in E_0). \tag{13}
+\end{equation}
+We verify four properties of $f_0$ on $E_0$:
+
+\begin{enumerate}
+\item For distinct $e_1, e_2 \in E_0$ sharing a vertex $w$, $w$ cannot be a triangle vertex (each triangle vertex meets at most one edge of $E_0$), so $w$ is a non-triangle vertex and $\{e_1, e_2\} = \{w u_1, w u_2\}$ with $e_*(w) = w u_1$; thus $\{\ell(e_1), \ell(e_2)\} = \{0, 1\}$ and $\alpha(e_1) \ne \alpha(e_2)$ (as $e_1, e_2$ share $\{w\}$ in $M$), giving $f_0(e_1) \cap f_0(e_2) = \emptyset$.
+\item For distinct $e_1, e_2 \in E_0$ joined by any middle edge $e \in E$: if $e \in E_0$, one of $e_1, e_2$ would share a triangle vertex with $e$ (as $e$ has at least one triangle-vertex endpoint, and if $e$ has two triangle-vertex endpoints both overlaps are at triangle vertices; if $e = x u$ has a non-triangle endpoint $x$, the edge meeting $e$ at $u$ shares the triangle vertex $u$ with $e$), impossible; if $e$ lies in some triangle $T \in \mathcal{T}$, then $e_1$ and $e_2$ both contain vertices of $T$, so they share the vertex $T$ in $M$, giving $\alpha(e_1) \ne \alpha(e_2)$ and hence $h(\alpha(e_1)) \in f_0(e_1) \setminus f_0(e_2)$, so $f_0(e_1) \ne f_0(e_2)$.
+\item If $e = v x \in E_0$ has $\ell(e) = 1$, where $v$ is a triangle vertex and $x$ is the non-triangle vertex with $e = e_*(x)$, then $d_G(x) = 2$ and the \emph{only} other edge of $G$ incident with $x$ is the companion edge $e' = x u_2 \in E_0$, which satisfies $\ell(e') = 0$ and therefore $0 \in f_0(e')$.
+\end{enumerate}
+Now order the triangles $\mathcal{T} = \{T_1, \ldots, T_m\}$ and extend $f_0$ across $T_1, \ldots, T_m$ one by one, maintaining after step $t$ a valid $2$-tone edge $8$-coloring $f_t$ of $E_t = E_0 \cup \bigcup_{r=1}^t E(T_r)$ that agrees with $f_0$ on $E_0$. To extend $f_{t-1}$ across $T_t = \{v_0, v_1, v_2\}$: for each $i \in \{0, 1, 2\}$, let $g_i \in E_0$ be the unique non-triangle edge incident with $v_i$ if one exists. The colors $\alpha(g_i)$ of the existing legs are pairwise distinct (as they share $T_t$ in $M$), so they extend to a permutation $(a_0, a_1, a_2, q)$ of $[4]$ with $a_i = \alpha(g_i)$ whenever $g_i$ exists. Set $\ell_i = \ell(g_i)$ if $g_i$ exists and $\ell_i = 0$ otherwise. For each $i$, if $g_i = v_i w_i$ exists, let $\mathcal{M}_i = \{f_{t-1}(d) : d \in E_{t-1} \setminus \{g_i\},\ w_i \in d\}$, and otherwise let $\mathcal{M}_i = \emptyset$. By the inductive hypothesis on $f_{t-1}$, each $\mathcal{M}_i$ is a matching family; and if $\ell_i = 1$, then $g_i$ exists with $\ell(g_i) = 1$, so by property (3) $w_i$ is a non-triangle vertex whose sole other edge in $G$ is $e' \in E_0$ with $0 \in f_0(e') = f_{t-1}(e')$, meaning every $A \in \mathcal{M}_i$ contains $0$.
+
+Apply Lemma~4.2 to obtain pairwise disjoint $e_0, e_1, e_2 \in \binom{[8]}{2}$ satisfying (12), and define $f_t$ by extending $f_{t-1}$ with $f_t(v_1 v_2) = e_0$, $f_t(v_0 v_2) = e_1$, and $f_t(v_0 v_1) = e_2$. Checking (1) on $E_t$: the three new edges are pairwise disjoint; at each $v_j$, the two incident triangle edges $e_i$ ($i \ne j$) are disjoint from $\{\ell_j, h(a_j)\} = f_0(g_j)$; for any $e_i$ ($i \in \{0, 1, 2\}$) and opposite leg $g_i$ (joined by the other two edges of $T_t$), $e_i \ne \{\ell_i, h(a_i)\} = f_0(g_i)$; for any $e_i$ and any edge $d \in E_{t-1} \setminus \{g_j\}$ meeting $g_j$ ($j \ne i$) at $w_j$, $d \in \mathcal{M}_j$ and $e_i \notin\allowbreak \mathcal{M}_j$; and two edges of $E_{t-1}$ joined by an edge of $T_t$ must be two legs $g_i, g_j$ ($i \ne j$), which already satisfy $f_0(g_i) \ne f_0(g_j)$ by property (2). After step $m$, $E_m = E$ and $f_m$ is a $2$-tone edge $8$-coloring of $G$.
+\end{proof}
+
+We now record the three inductive reductions that bring any finite claw-free $K_4$-free subcubic graph to Proposition~4.3. Note first that all three properties (subcubic, claw-free, $K_4$-free) are hereditary under taking induced subgraphs.
+
+\begin{lemma}[Isolated-vertex and pendant-edge reduction]
+Let $G = (V, E)$ be a finite subcubic graph.
+(a) If $d_G(x) = 0$ and $\tau'_2(G - x) \le 8$, then $\tau'_2(G) \le 8$.
+(b) If $d_G(x) = 1$ with unique neighbor $u$ and $\tau'_2(G - x) \le 8$, then $\tau'_2(G) \le 8$.
+\end{lemma}
+
+\begin{proof}
+(a) is immediate since $E(G) = E(G - x)$. For (b), let $f_0$ be a $2$-tone edge $8$-coloring of $G' = G - x$. Since $d_G(u) \le 3$ and $x \in N_G(u)$, the set $I_u$ of edges of $G'$ incident with $u$ has $|I_u| \le 2$, so $R = [8] \setminus \bigcup_{e \in I_u} f_0(e)$ has $|R| \ge 8 - 4 = 4$ and $\binom{|R|}{2} \ge 6$. The set $J_u$ of edges of $G' \setminus I_u$ sharing an endpoint with some $e \in I_u$ has $|J_u| \le 2|I_u| \le 4 < 6$. Choosing $f(xu) \in \binom{R}{2} \setminus \{f_0(e') : e' \in J_u\}$ and keeping $f = f_0$ on $E(G')$ yields a $2$-tone edge $8$-coloring of $G$.
+\end{proof}
+
+\begin{lemma}[Adjacent degree-two reduction]
+Let $G = (V, E)$ be a finite claw-free subcubic graph with $d_G(v) \in \{2, 3\}$ for all $v \in V$, and suppose $x_1 x_2 \in E$ with $d_G(x_1) = d_G(x_2) = 2$. If every proper induced subgraph $G[S]$ ($S \subsetneq V$) admits a $2$-tone edge $8$-coloring, then $G$ admits a $2$-tone edge $8$-coloring.
+\end{lemma}
+
+\begin{proof}
+Let $u_1$ be the unique neighbor of $x_1$ other than $x_2$, and let $u_2$ be the unique neighbor of $x_2$ other than $x_1$.
+
+\emph{Case 1: $u_1 = u_2 = u$.} Then $\{x_1, x_2, u\}$ is a triangle with $N_G(x_1) = \{x_2, u\}$ and $N_G(x_2) = \{x_1, u\}$. If $d_G(u) = 2$, then $\{x_1, x_2, u\}$ is a $K_3$ component: color $G - \{x_1, x_2, u\}$ inductively and give $u x_1, u x_2, x_1 x_2$ the disjoint pairs $\{0, 1\},\allowbreak \{2, 3\},\allowbreak \{4, 5\}$. If $d_G(u) = 3$, let $w \notin \{x_1, x_2, u\}$ be the third neighbor of $u$, and let $f_0$ be a $2$-tone edge $8$-coloring of $G' = G - \{x_1, x_2\}$. Let $e_u = f_0(uw)$ ($|e_u| = 2$) and let $\mathcal{M}_w = \{f_0(d) : d \in E(G') \setminus \{uw\},\ w \in d\}$ ($|\mathcal{M}_w| \le 2$, since $d_G(w) \le 3$). In $R_1 = [8] \setminus e_u$ ($|R_1| = 6$), since $\binom{6}{2} = 15 > 2 \ge |\mathcal{M}_w|$, choose $A_1 \in \binom{R_1}{2} \setminus \mathcal{M}_w$; in $R_2 = R_1 \setminus A_1$ ($|R_2| = 4$), since $\binom{4}{2} = 6 > 2 \ge |\mathcal{M}_w|$, choose $A_2 \in \binom{R_2}{2} \setminus \mathcal{M}_w$; let $A_3 = R_2 \setminus A_2 \in \binom{[8]}{2}$. Extending $f_0$ by $f(u x_1) = A_1$, $f(u x_2) = A_2$, $f(x_1 x_2) = A_3$ yields a $2$-tone edge $8$-coloring of $G$ ($e_u, A_1, A_2, A_3$ partition $[8]$ into four pairwise disjoint $2$-sets, and $A_1, A_2 \notin\allowbreak \mathcal{M}_w$).
+
+\emph{Case 2: $u_1 \ne u_2$.} Let $f_0$ be a $2$-tone edge $8$-coloring of $G' = G - \{x_1, x_2\}$. For each $i \in \{1, 2\}$, the set $I_i$ of edges of $G'$ incident with $u_i$ has $|I_i| \le 2$ (as $x_i \in N_G(u_i) \setminus V(G')$), so $R_i = [8] \setminus \bigcup_{e \in I_i} f_0(e)$ has $|R_i| \ge 4$ and $\binom{|R_i|}{2} \ge 6$. Let $J_i = \{d \in E(G') \setminus I_i : \exists e \in I_i,\ d \cap e \ne \emptyset\}$ and $\mathcal{F}_i = \{f_0(d) : d \in J_i\}$.
+
+Observe that $|\mathcal{F}_i| \le 4$: when $|I_i| \le 1$, $|J_i| \le 2$; when $|I_i| = 2$, say $I_i = \{u_i w_1, u_i w_2\}$ ($w_1 \ne w_2$), then $d_G(u_i) = 3$ with $N_G(u_i) = \{x_i, w_1, w_2\}$. Because $N_G(x_i) = \{x_{3-i}, u_i\}$ and $w_1, w_2 \notin \{x_{3-i}, u_i\}$, neither $w_1$ nor $w_2$ is adjacent to $x_i$; since $G$ is claw-free, we must have $w_1 w_2 \in E(G')$. Thus $w_1 w_2$ lies in $J_i$ and accounts for one of the $\le 2$ non-$u_i$ edges at $w_1$ and one of the $\le 2$ non-$u_i$ edges at $w_2$, leaving at most $1 + 1 + 1 = 3$ edges in $J_i$, so in fact $|\mathcal{F}_i| \le 3$ for both $i \in \{1, 2\}$.
+
+Now extend $f_0$ sequentially to $u_1 x_1$, $u_2 x_2$, and $x_1 x_2$:
+
+\begin{enumerate}
+\item Since $\binom{|R_1|}{2} \ge 6 > 3 \ge |\mathcal{F}_1|$, pick $A_1 \in \binom{R_1}{2} \setminus \mathcal{F}_1$ for $f(u_1 x_1)$.
+\item Since $\binom{|R_2|}{2} \ge 6 > 4 \ge |\mathcal{F}_2 \cup \{A_1\}|$, pick $A_2 \in \binom{R_2}{2} \setminus (\mathcal{F}_2 \cup \{A_1\})$ for $f(u_2 x_2)$ (note $A_2 \ne A_1$, and if $u_1 u_2 \in E(G')$ then $u_1 u_2 \in I_1 \cap I_2$, so $A_1, A_2$ are already disjoint from $f_0(u_1 u_2)$ and $A_1 \notin \mathcal{F}_1 \supseteq \{f_0(e) : e \in I_2 \setminus \{u_1 u_2\}\}$, $A_2 \notin \mathcal{F}_2 \supseteq \{f_0(e) : e \in I_1 \setminus \{u_1 u_2\}\}$).
+\item Set $R_{12} = [8] \setminus (A_1 \cup A_2)$. Since $|A_1 \cup A_2| \le 4$, we have $|R_{12}| \ge 4$ and $\binom{|R_{12}|}{2} \ge 6 > 4 \ge |I_1| + |I_2|$. Pick $A_3 \in \binom{R_{12}}{2} \setminus \{f_0(e) : e \in I_1 \cup I_2\}$ for $f(x_1 x_2)$.
+\end{enumerate}
+Then $A_3$ is disjoint from $A_1$ and $A_2$, distinct from all $f_0(e)$ for $e \in I_1 \cup I_2$, $A_1 \ne A_2$ (for the middle edge $x_1 x_2$), and for $i \in \{1, 2\}$, $A_i$ is disjoint from $f_0(e)$ ($e \in I_i$) and avoids $\mathcal{F}_i$. Hence $f$ is a $2$-tone edge $8$-coloring of $G$.
+\end{proof}
+
+\begin{lemma}[Diamond-smoothing reduction]
+Let $G = (V, E)$ be a finite claw-free $K_4$-free subcubic graph on $n = |V|$ vertices with $d_G(v) \in \{2, 3\}$ for all $v \in V$, and suppose $G$ is not diamond-free. If every finite claw-free $K_4$-free subcubic graph on strictly fewer than $n$ vertices admits a $2$-tone edge $8$-coloring, then $G$ admits a $2$-tone edge $8$-coloring.
+\end{lemma}
+
+\begin{proof}
+Choose a diamond $(w, z; u, v)$ with $u \ne v$ and $wz, wu, zu, wv, zv \in E$. Because $G$ is $K_4$-free, $uv \notin E$. Since $\Delta(G) \le 3$, we have $N_G(w) = \{z, u, v\}$ and $N_G(z) = \{w, u, v\}$. Put $E_D = \{uw, uz, vw, vz, wz\}$. We distinguish three cases according to $(d_G(u), d_G(v)) \in \{2, 3\}^2$.
+
+\emph{Case 1: $d_G(u) = d_G(v) = 2$.} Then $D = \{w, z, u, v\}$ is a connected component of $G$ isomorphic to $K_4 - e$. Color $G - D$ ($n - 4 < n$ vertices) inductively, and assign $f(wz) = \{0, 1\}$, $f(uw) = \{2, 3\}$, $f(uz) = \{4, 5\}$, $f(vw) = \{4, 6\}$, $f(vz) = \{2, 7\}$ (disjoint at every vertex and all five $2$-sets pairwise distinct).
+
+\emph{Case 2: $\{d_G(u), d_G(v)\} = \{3, 2\}$.} By symmetry let $d_G(u) = 3$ and $d_G(v) = 2$, so $N_G(v) = \{w, z\}$ and $N_G(u) = \{w, z, u'\}$ for a unique $u' \notin \{w, z, u, v\}$. Apply the induction hypothesis to the induced subgraph $G_0 = G[V \setminus \{w, z, v\}]$ ($n - 3 < n$ vertices) to get a $2$-tone edge $8$-coloring $f_0$. Set $e_u = f_0(u u')$ ($|e_u| = 2$) and $\mathcal{M}_u = \{f_0(d) : d \in E(G_0) \setminus \{u u'\},\ u' \in d\}$ ($|\mathcal{M}_u| \le 2$). Partition $[8] \setminus e_u$ (size $6$) into three pairwise disjoint $2$-sets $A_1, A_2, A_3$ with $A_1, A_2 \notin\allowbreak \mathcal{M}_u$ (pick $A_1 \in \binom{[8] \setminus e_u}{2} \setminus \mathcal{M}_u$ using $\binom{6}{2} = 15 > 2$, then $A_2 \in \binom{[8] \setminus (e_u \cup A_1)}{2} \setminus \mathcal{M}_u$ using $\binom{4}{2} = 6 > 2$, and set $A_3 = [8] \setminus (e_u \cup A_1 \cup A_2)$). Write $e_u = \{c_0, c_1\}$, $A_1 = \{c_2, c_3\}$, $A_2 = \{c_4, c_5\}$, and define
+
+\begin{equation*}
+\begin{aligned}
+f(uw) &= A_1 = \{c_2, c_3\}, & f(uz) &= A_2 = \{c_4, c_5\}, & f(wz) &= A_3, \\
+f(vw) &= \{c_0, c_4\}, & f(vz) &= \{c_1, c_2\},
+\end{aligned}
+\end{equation*}
+keeping $f = f_0$ on $E(G_0)$. All incidences inside $D$ and with $u u'$ are disjoint, all five diamond pairs are distinct from one another and from $e_u = \{c_0, c_1\}$, and $f(uw), f(uz) \notin\allowbreak \mathcal{M}_u$.
+
+\emph{Case 3: $d_G(u) = d_G(v) = 3$.} Then $N_G(u) = \{w, z, u'\}$ and $N_G(v) = \{w, z, v'\}$ for vertices $u', v' \in S = V \setminus \{w, z\}$ with $u' \notin \{u, v\}$ and $v' \notin \{u, v\}$ (note $u' = v'$ is allowed). Define the \emph{smoothed graph} $G'$ on vertex set $S$ ($|S| = n - 2 < n$) by $E(G') = E(G[S]) \cup \{uv\}$. We verify the three hypotheses on $G'$:
+
+\begin{enumerate}
+\item \emph{Subcubic:} $N_{G'}(u) = \{u', v\}$ has size $2$, $N_{G'}(v) = \{v', u\}$ has size $2$, and for every $q \in S \setminus \{u, v\}$, $N_{G'}(q) = N_G(q) \cap S$ has size at most $d_G(q) \le 3$.
+\item \emph{Claw-free:} A claw center $q \in S$ in $G'$ must satisfy $d_{G'}(q) \ge 3$, so $q \notin \{u, v\}$. Thus the three claw neighbors $a_1, a_2, a_3 \in N_{G'}(q)$ are also neighbors of $q$ in $G$, and non-adjacency in $G'$ implies non-adjacency in $G$ (since $E(G[S]) \subseteq E(G')$), producing a claw at $q$ in $G$, contradiction.
+\item \emph{$K_4$-free:} Any $4$-clique in $G'$ has every vertex of degree at least $3$ in $G'$, so it cannot contain $u$ or $v$ (both of degree $2$ in $G'$); thus it lies in $G[S]$ and is a $4$-clique in $G$, contradiction.
+\end{enumerate}
+By the induction hypothesis, $G'$ admits a $2$-tone edge $8$-coloring $f_0$. Set $e_u = f_0(u u')$ and $e_v = f_0(v v')$. Crucially, $u u' \ne v v'$ (as $u \notin \{v, v'\}$) and both meet $uv \in E(G')$, so $e_u \ne e_v$ (when $u' = v'$, they even satisfy $e_u \cap e_v = \emptyset$). Moreover, $\mathcal{M}_u = \{f_0(d) : d \in E(G') \setminus \{u u', uv\},\ u' \in d\}$ and $\mathcal{M}_v = \{f_0(d) : d \in E(G') \setminus \{v v', uv\},\ v' \in d\}$ are matching families (of size at most $2$; when $u' = v'$, $e_v \in \mathcal{M}_u$ and $e_u \in \mathcal{M}_v$). Apply Lemma~4.1 to obtain $f(uw), f(uz), f(vw), f(vz), f(wz) \in \binom{[8]}{2}$, and keep $f(d) = f_0(d)$ for all $d \in E(G[S]) = E(G) \setminus E_D$. Every adjacency constraint holds by Lemma~4.1(i) and validity of $f_0$; every distance-$2$ constraint inside $E_D$ or between $E_D$ and $\{u u', v v'\}$ holds by Lemma~4.1(iii); every distance-$2$ constraint between $\{uw, uz\}$ and $\mathcal{M}_u$ (across $u u'$) or between $\{vw, vz\}$ and $\mathcal{M}_v$ (across $v v'$) holds by Lemma~4.1(ii); the pair $(u u', v v')$ has no middle edge in $E_D$ (and already satisfies $e_u \ne e_v$); and every distance-$2$ constraint inside $E(G[S])$ is inherited from $G'$. Thus $f$ is a $2$-tone edge $8$-coloring of $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.4]
+We first prove by strong induction on $n = |V|$ that every finite claw-free $K_4$-free subcubic simple graph $G = (V, E)$ admits a $2$-tone edge $8$-coloring. Assume the statement holds for all such graphs on fewer than $n$ vertices (vacuously true at $n = 0$). If some $x \in V$ has $d_G(x) = 0$ or $d_G(x) = 1$, apply Lemma~4.4 to $G - x$. Otherwise $d_G(v) \in \{2, 3\}$ for all $v \in V$. If $G$ is not diamond-free, apply Lemma~4.6. If $G$ is diamond-free and has an edge $x_1 x_2$ with $d_G(x_1) = d_G(x_2) = 2$, apply Lemma~4.5. Otherwise $G$ satisfies all hypotheses of Proposition~4.3, which gives a $2$-tone edge $8$-coloring of $G$.
+
+Now let $G = (V, E)$ be an arbitrary (finite or infinite) claw-free $K_4$-free subcubic simple graph. For every finite subset $S \subseteq V$, the induced subgraph $G[S]$ is finite, subcubic, claw-free, and $K_4$-free, hence admits a $2$-tone edge $8$-coloring by the finite case. By Lemma~2.3 (with $k = 8$), $G$ admits a $2$-tone edge $8$-coloring, so $\tau'_2(G) \le 8$.
+\end{proof}
+
+\section{Exact Benchmarks, Claw-Free Dichotomy, and the Connected Cubic Spectrum}
+
+\subsection{Complete Graph K4, Diamond Graph, Claw-Free Dichotomy, and Diamond Necklaces}
+
+We begin with the following elementary \emph{triangle-escape} observation, which drives three of our exact lower bounds: let $f$ be a $2$-tone edge $k$-coloring of a graph $G$, let $\{a, b, c\}$ be a triangle in $G$, and let $ax \in E(G)$ be an edge with $x \notin \{a, b, c\}$. Because $f(ab), f(bc), f(ca)$ are three pairwise disjoint $2$-subsets of $[k]$, their union $T = f(ab) \cup f(bc) \cup f(ca)$ has $|T| = 6$ (so $k \ge 6$), while $f(ax)$ is disjoint from $f(ab) \cup f(ca)$ and satisfies $f(ax) \ne f(bc)$ (as $ab$ meets both $ax$ and $bc$). Since $|f(ax)| = |f(bc)| = 2$, $f(ax)$ cannot be contained in $f(bc)$, and hence $f(ax)$ contains at least one element of $[k] \setminus T$. In particular:
+
+\begin{itemize}
+\item $k = 6$ is impossible (as $[6] \setminus T = \emptyset$), so $\tau'_2(G) \ge 7$; and
+\item if $k = 7$, then $[7] \setminus T = \{m\}$ is a singleton, forcing $m \in f(ax)$ for \emph{every} edge $ax \in E(G)$ leaving $\{a, b, c\}$ from any of $a, b, c$.
+\end{itemize}
+\begin{proof}[Proof of Theorem~1.6(a), (b), (c) and Theorem~1.5]
+\textbf{Part~(a) ($K_4$).} On $[4] =\allowbreak \{0, 1, 2, 3\}$, every vertex of $K_4$ has degree $3$, so $\tau'_2(K_4) \le 9$ by Theorem~1.3(c) (and explicitly by (8)). Conversely, let $f$ be any $2$-tone edge $k$-coloring of $K_4$. Consider the three pairs of opposite edges
+
+\begin{equation}
+U_1 = f(01) \cup f(23), \qquad U_2 = f(02) \cup f(13), \qquad U_3 = f(03) \cup f(12). \tag{14}
+\end{equation}
+For any two distinct pairs $U_i, U_j$, every edge in $U_i$ shares a vertex with every edge in $U_j$, so $U_1, U_2, U_3$ are pairwise disjoint subsets of $[k]$. Within each $U_i$, the two opposite edges $ab$ and $cd$ are joined by the middle edge $ac \in E(K_4)$, so $f(ab) \ne f(cd)$; since $|f(ab)| = |f(cd)| = 2$, this implies $|U_i| = |f(ab) \cup f(cd)| \ge 3$. Therefore
+
+\begin{equation*}
+k \ge |U_1 \cup U_2 \cup U_3| = |U_1| + |U_2| + |U_3| \ge 3 + 3 + 3 = 9,
+\end{equation*}
+so $\tau'_2(K_4) = 9$.
+
+\textbf{Theorem~1.6(b) ($K_4 - e$).} Realize the diamond graph $K_4 - e$ on $[4]$ with all edges except $\{2, 3\}$. It has degrees $(3, 3, 2, 2)$ (subcubic), is claw-free (among any three distinct vertices of $[4]$, at least one lies in $\{0, 1\}$ and is adjacent to the other two), and is $K_4$-free (as $23 \notin E(K_4 - e)$). Hence $\tau'_2(K_4 - e) \le 8$ by Theorem~1.4 (explicitly witnessed by $f(01) = \{0, 1\}$, $f(02) = \{2, 3\}$, $f(12) = \{4, 5\}$, $f(03) = \{4, 6\}$, $f(13) = \{2, 7\}$). For the lower bound, suppose $f$ is a $2$-tone edge $k$-coloring of $K_4 - e$ with $k \le 7$ (viewing $f$ as a $7$-coloring). Applying the triangle-escape observation to the triangle $\{0, 1, 2\}$ gives a unique color $m \in [7] \setminus (f(01) \cup f(12) \cup f(02))$ satisfying both $m \in f(03)$ and $m \in f(13)$, contradicting $f(03) \cap f(13) = \emptyset$ at vertex $3$. Thus $\tau'_2(K_4 - e) = 8$.
+
+\textbf{Theorem~1.5 (Claw-free subcubic dichotomy).} Let $G$ be any (finite or infinite) claw-free subcubic graph. By Theorem~1.3(b), $G$ admits a $2$-tone edge $9$-coloring and $\tau'_2(G) \le 9$. If $G$ is $K_4$-free, then $\tau'_2(G) \le 8 < 9$ by Theorem~1.4. Conversely, if $G$ is not $K_4$-free, let $v_0, v_1, v_2, v_3 \in V(G)$ be four pairwise adjacent vertices; then $i \mapsto v_i$ is an injective graph homomorphism $K_4 \hookrightarrow G$, so Proposition~2.1(c) and Theorem~1.6(a) give $9 = \tau'_2(K_4) \le \tau'_2(G) \le 9$, hence $\tau'_2(G) = 9$.
+
+\textbf{Theorem~1.6(c) (Diamond necklaces $D_m$, $m \ge 2$).} Recall $V(D_m) = \mathbb{Z}_m \times [4]$ with intra-unit edges $(i, r)(i, s)$ for $r \ne s$ and $\{r, s\} \ne \{0, 3\}$, and inter-unit edges $(i, 3)(i + 1 \bmod m, 0)$ for $i \in \mathbb{Z}_m$. Since $m \ge 2$, $i + 1 \bmod m \ne i$, and each vertex has exact degree $3$: $N_{D_m}(i, 0) = \{(i, 1), (i, 2), (i - 1, 3)\}$, $N_{D_m}(i, 3) = \{(i, 1), (i, 2), (i + 1, 0)\}$, $N_{D_m}(i, 1) = \{(i, 0), (i, 2), (i, 3)\}$, and $N_{D_m}(i, 2) = \{(i, 0), (i, 1), (i, 3)\}$. Clearly $D_m$ is connected. In every neighborhood $N_{D_m}(i, r)$ above, any three neighbors contain either $\{(i, 1), (i, 2)\}$, $\{(i, 0), (i, 2)\}$, or $\{(i, 0), (i, 1)\}$, each of which is an edge of $D_m$, so $D_m$ is claw-free. Moreover, $D_m$ is $K_4$-free: if $K \subseteq V(D_m)$ is a $4$-clique and $(i, r), (j, s) \in K$ satisfy $i \ne j$, then $\{(i, r), (j, s)\} = \{(i, 3), (i + 1, 0)\}$, but $N_{D_m}(i, 3) \cap N_{D_m}(i + 1, 0) = \emptyset$ (as $m \ge 2$ gives $i \ne i + 1$), whereas $K$ requires two common neighbors; hence all four vertices of $K$ share the same first coordinate $i$, forcing both $(i, 0)$ and $(i, 3)$ into $K$, contradicting $(i, 0)(i, 3) \notin E(D_m)$.
+
+By Theorem~1.4, $\tau'_2(D_m) \le 8$. Conversely, the map $\phi : [4] \to V(D_m)$ given by $\phi(0) = (0, 1)$, $\phi(1) = (0, 2)$, $\phi(2) = (0, 0)$, $\phi(3) = (0, 3)$ is an injective graph homomorphism $K_4 - e \hookrightarrow D_m$, so Proposition~2.1(c) and Theorem~1.6(b) yield $8 = \tau'_2(K_4 - e) \le \tau'_2(D_m)$. Therefore $\tau'_2(D_m) = 8$ for every $m \ge 2$.
+\end{proof}
+
+\subsection{Al Bazzal's Ten-Vertex Diamond-Free Cubic Graph}
+
+Recall that $G_{\mathrm{AB}}$ has vertex set $[10] = \{0, 1, \ldots, 9\}$ and the $15$ edges listed in Table~1; the bijection $u \mapsto u + 1$ from $[10]$ to $\{1, 2, \ldots, 10\}$ is a graph isomorphism from $G_{\mathrm{AB}}$ onto the graph depicted in Figure~2 of \cite{ref1}, carrying triangles $\{0, 1, 2\}$ and $\{7, 8, 9\}$ to $\{1, 2, 3\}$ and $\{8, 9, 10\}$, the claw center $6$ (with independent neighborhood $\{3, 4, 5\}$) to $7$ (with neighborhood $\{4, 5, 6\}$), and the three $2$-edge linking paths $(0, 3, 7)$, $(1, 4, 8)$, $(2, 5, 9)$ to $(1, 4, 8)$, $(2, 5, 9)$, $(3, 6, 10)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit $2$-tone edge $8$-coloring of the $10$-vertex diamond-free cubic graph $G_{\mathrm{AB}}$ (isomorphic via $u \mapsto u + 1$ to Figure~2 of \cite{ref1}).}
+\label{tab:t1}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Edge $e$ in $G_{\mathrm{AB}}$ & Role & Color set $f(e) \subseteq [8]$ & Edge $e$ in $G_{\mathrm{AB}}$ & Role & Color set $f(e) \subseteq [8]$ \\
+\midrule
+$\{0, 1\}$ & triangle $T_1$ & $\{1, 3\}$ & $\{5, 6\}$ & claw at $6$ & $\{4, 5\}$ \\
+$\{1, 2\}$ & triangle $T_1$ & $\{2, 5\}$ & $\{0, 3\}$ & link $T_1$--$3$ & $\{2, 4\}$ \\
+$\{0, 2\}$ & triangle $T_1$ & $\{6, 7\}$ & $\{3, 7\}$ & link $3$--$T_2$ & $\{3, 5\}$ \\
+$\{7, 8\}$ & triangle $T_2$ & $\{0, 2\}$ & $\{1, 4\}$ & link $T_1$--$4$ & $\{0, 4\}$ \\
+$\{8, 9\}$ & triangle $T_2$ & $\{3, 4\}$ & $\{4, 8\}$ & link $4$--$T_2$ & $\{1, 5\}$ \\
+$\{7, 9\}$ & triangle $T_2$ & $\{6, 7\}$ & $\{2, 5\}$ & link $T_1$--$5$ & $\{0, 3\}$ \\
+$\{3, 6\}$ & claw at $6$ & $\{0, 1\}$ & $\{5, 9\}$ & link $5$--$T_2$ & $\{1, 2\}$ \\
+$\{4, 6\}$ & claw at $6$ & $\{2, 3\}$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~1.6(d)]
+Inspection of the $15$ edges confirms that $G_{\mathrm{AB}}$ is connected and cubic, with claw $\{63, 64, 65\}$ (no edges inside $\{3, 4, 5\}$), and that the only triangles in $G_{\mathrm{AB}}$ are $T_1 = \{0, 1, 2\}$ and $T_2 = \{7, 8, 9\}$ (none of $3, 4, 5, 6$ has two adjacent neighbors). Since $T_1$ and $T_2$ are vertex-disjoint, no two triangles share an edge, so $G_{\mathrm{AB}}$ is diamond-free and therefore $K_4$-free.
+
+For the upper bound $\tau'_2(G_{\mathrm{AB}}) \le 8$, verify the coloring $f : E(G_{\mathrm{AB}}) \to \binom{[8]}{2}$ in Table~1: at each of the $10$ vertices, the three incident pairs are pairwise disjoint ($0$: $\{1, 3\},\allowbreak \{6, 7\},\allowbreak \{2, 4\}$; $1$: $\{1, 3\},\allowbreak \{2, 5\},\allowbreak \{0, 4\}$; $2$: $\{2, 5\},\allowbreak \{6, 7\},\allowbreak \{0, 3\}$; $3$: $\{0, 1\},\allowbreak \{2, 4\},\allowbreak \{3, 5\}$; $4$: $\{2, 3\},\allowbreak \{0, 4\},\allowbreak \{1, 5\}$; $5$: $\{4, 5\},\allowbreak \{0, 3\},\allowbreak \{1, 2\}$; $6$: $\{0, 1\},\allowbreak \{2, 3\},\allowbreak \{4, 5\}$; $7$: $\{0, 2\},\allowbreak \{6, 7\},\allowbreak \{3, 5\}$; $8$: $\{0, 2\},\allowbreak \{3, 4\},\allowbreak \{1, 5\}$; $9$: $\{3, 4\},\allowbreak \{6, 7\},\allowbreak \{1, 2\}$). Moreover, among the $15$ color sets in Table~1, $14$ distinct $2$-subsets occur and the \emph{only} repeated pair is $f(02) = f(79) = \{6, 7\}$; since no edge of $G_{\mathrm{AB}}$ connects $\{0, 2\}$ directly to $\{7, 9\}$, the edges $\{0, 2\}$ and $\{7, 9\}$ lie at distance $3$ in $L(G_{\mathrm{AB}})$, so (1)(ii) holds everywhere.
+
+For the lower bound $\tau'_2(G_{\mathrm{AB}}) \ge 8$, suppose for contradiction that $G_{\mathrm{AB}}$ admits a $2$-tone edge $7$-coloring $g : E(G_{\mathrm{AB}}) \to \binom{[7]}{2}$. Applying the triangle-escape observation of Section~5.1 to $T_1 = \{0, 1, 2\}$ yields a color $m_1 \in [7]$ with
+
+\begin{equation}
+m_1 \in g(03) \cap g(14) \cap g(25). \tag{15}
+\end{equation}
+Applying the same observation to $T_2 = \{7, 8, 9\}$ yields a color $m_2 \in [7]$ with
+
+\begin{equation}
+m_2 \in g(37) \cap g(48) \cap g(59). \tag{16}
+\end{equation}
+Because $\{0, 3\}$ and $\{3, 7\}$ share vertex $3$, we have $g(03) \cap g(37) = \emptyset$, and therefore $m_1 \ne m_2$. Now consider the three claw edges $\{3, 6\}$, $\{4, 6\}$, and $\{5, 6\}$: for each $j \in \{3, 4, 5\}$, the edge $\{j, 6\}$ shares vertex $j$ both with the $T_1$-link $\{j - 3, j\}$ (which contains $m_1$ by (15)) and with the $T_2$-link $\{j, j + 4\}$ (which contains $m_2$ by (16)), so $g(j6) \subseteq [7] \setminus \{m_1, m_2\}$. Since $g(36), g(46), g(56)$ are pairwise disjoint at vertex $6$, this forces
+
+\begin{equation*}
+6 = |g(36)| + |g(46)| + |g(56)| = |g(36) \cup g(46) \cup g(56)| \le |[7] \setminus \{m_1, m_2\}| = 5,
+\end{equation*}
+a contradiction. Hence $\tau'_2(G_{\mathrm{AB}}) = 8$.
+\end{proof}
+
+\subsection{The Triangular Prism, Six-Colorable Benchmarks, and the Cubic Spectrum}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit rainbow $2$-tone edge $6$-coloring of the $3$-dimensional hypercube $Q_3$ on $\{0, 1\}^3$ (using $12$ distinct pairs in $\binom{[6]}{2}$).}
+\label{tab:t2}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Edge $e$ in $Q_3$ & $f(e) \subseteq [6]$ & Edge $e$ in $Q_3$ & $f(e) \subseteq [6]$ & Edge $e$ in $Q_3$ & $f(e) \subseteq [6]$ \\
+\midrule
+$\{000, 001\}$ & $\{0, 1\}$ & $\{001, 101\}$ & $\{3, 5\}$ & $\{100, 101\}$ & $\{1, 2\}$ \\
+$\{000, 010\}$ & $\{2, 3\}$ & $\{010, 011\}$ & $\{0, 5\}$ & $\{100, 110\}$ & $\{0, 3\}$ \\
+$\{000, 100\}$ & $\{4, 5\}$ & $\{010, 110\}$ & $\{1, 4\}$ & $\{101, 111\}$ & $\{0, 4\}$ \\
+$\{001, 011\}$ & $\{2, 4\}$ & $\{011, 111\}$ & $\{1, 3\}$ & $\{110, 111\}$ & $\{2, 5\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~1.6(e), (f), (g)]
+\textbf{(e) Triangular prism $Y_3$.} On $\{0, 1\} \times \mathbb{Z}_3$, $Y_3$ has $6$ vertices and $9$ edges---two triangles $b = 0$ and $b = 1$ and three rungs $(0, i)(1, i)$ for $i \in \mathbb{Z}_3$---so $Y_3$ is connected and cubic. Define $f : E(Y_3) \to \binom{[7]}{2}$ by:
+
+\begin{equation}
+\begin{aligned}
+f((0, 0)(0, 1)) &= \{0, 1\}, & f((0, 1)(0, 2)) &= \{2, 3\}, & f((0, 0)(0, 2)) &= \{4, 5\}, \\
+f((1, 0)(1, 1)) &= \{0, 3\}, & f((1, 1)(1, 2)) &= \{2, 5\}, & f((1, 0)(1, 2)) &= \{1, 4\}, \\
+f((0, 0)(1, 0)) &= \{2, 6\}, & f((0, 1)(1, 1)) &= \{4, 6\}, & f((0, 2)(1, 2)) &= \{0, 6\}.
+\end{aligned} \tag{17}
+\end{equation}
+At each vertex $(b, i)$, the three incident pairs are pairwise disjoint (for $b = 0$: $\{0, 1\},\allowbreak \{4, 5\},\allowbreak \{2, 6\}$ at $i = 0$, $\{0, 1\},\allowbreak \{2, 3\},\allowbreak \{4, 6\}$ at $i = 1$, $\{2, 3\},\allowbreak \{4, 5\},\allowbreak \{0, 6\}$ at $i = 2$; for $b = 1$: $\{0, 3\},\allowbreak \{1, 4\},\allowbreak \{2, 6\}$ at $i = 0$, $\{0, 3\},\allowbreak \{2, 5\},\allowbreak \{4, 6\}$ at $i = 1$, $\{2, 5\},\allowbreak \{1, 4\},\allowbreak \{0, 6\}$ at $i = 2$), and all $9$ color sets in (17) are pairwise distinct, so (1)(ii) is automatic. Hence $\tau'_2(Y_3) \le 7$. Conversely, $Y_3$ contains the triangle $\{(0, 0), (0, 1), (0, 2)\}$ with outgoing edge $(0, 0)(1, 0)$, so the triangle-escape observation of Section~5.1 immediately yields $\tau'_2(Y_3) \ge 7$. Therefore $\tau'_2(Y_3) = 7$.
+
+\textbf{(f) Complete bipartite graph $K_{3, 3}$, hypercube $Q_3$, and Petersen graph $\mathrm{Pet}$.} All three graphs are connected and cubic, so $\tau'_2(G) \ge 6$ in each case by Theorem~1.3(c) (or Proposition~2.2(a)). We exhibit explicit $2$-tone edge $6$-colorings for all three:
+
+\begin{enumerate}
+\item \emph{For $K_{3, 3}$} on $\{0, 1\} \times \mathbb{Z}_3$ (edges $(0, i)(1, j)$ for $i, j \in \mathbb{Z}_3$): assign
+\begin{equation}
+f((0, i)(1, j)) = \{(i + j) \bmod 3,\ 3 + ((i + 2j) \bmod 3)\} \in \binom{[6]}{2}. \tag{18}
+\end{equation}
+
+Each pair has one element in $\{0, 1, 2\}$ and one in $\{3, 4, 5\}$, hence size $2$. If $(0, i)(1, j_1)$ and $(0, i)(1, j_2)$ differ ($j_1 \ne j_2$ in $\mathbb{Z}_3$), then $i + j_1 \not\equiv i + j_2 \pmod{3}$ and $i + 2j_1 \not\equiv i + 2j_2 \pmod{3}$ (as $\gcd(2, 3) = 1$), so their sets are disjoint; similarly, for $i_1 \ne i_2$ and fixed $j$, $i_1 + j \not\equiv i_2 + j$ and $i_1 + 2j \not\equiv i_2 + 2j \pmod{3}$. Finally, the linear system $i + j \equiv r$, $i + 2j \equiv s \pmod{3}$ has a unique solution $(i, j) \in \mathbb{Z}_3^2$ for each $(r, s) \in \mathbb{Z}_3^2$, so all $9$ edges receive pairwise distinct pairs. Hence $\tau'_2(K_{3, 3}) = 6$.
+\item \emph{For $Q_3$} on $\{0, 1\}^3$ ($12$ edges joining binary triples at Hamming distance $1$): assign $f : E(Q_3) \to \binom{[6]}{2}$ as in Table~2. At each of the $8$ vertices, the three incident pairs form a partition of $[6]$ ($000$: $\{0, 1\},\allowbreak \{2, 3\},\allowbreak \{4, 5\}$; $001$: $\{0, 1\},\allowbreak \{2, 4\},\allowbreak \{3, 5\}$; $010$: $\{2, 3\},\allowbreak \{0, 5\},\allowbreak \{1, 4\}$; $011$: $\{2, 4\},\allowbreak \{0, 5\},\allowbreak \{1, 3\}$; $100$: $\{4, 5\},\allowbreak \{1, 2\},\allowbreak \{0, 3\}$; $101$: $\{3, 5\},\allowbreak \{1, 2\},\allowbreak \{0, 4\}$; $110$: $\{1, 4\},\allowbreak \{0, 3\},\allowbreak \{2, 5\}$; $111$: $\{1, 3\},\allowbreak \{0, 4\},\allowbreak \{2, 5\}$), and all $12$ pairs in Table~2 are pairwise distinct. Hence $\tau'_2(Q_3) = 6$.
+\item \emph{For the Petersen graph $\mathrm{Pet}$} on $\{0, 1\} \times \mathbb{Z}_5$, with outer $5$-cycle edges $o_k = (0, k)(0, k + 1)$, inner pentagram edges $p_k = (1, k)(1, k + 2)$, and spoke edges $s_k = (0, k)(1, k)$ for $k \in \mathbb{Z}_5$ ($15$ edges, matching $\binom{6}{2} = 15$): define a bijection $f : E(\mathrm{Pet}) \to \binom{[6]}{2}$ by
+\begin{equation}
+\begin{aligned}
+f(s_k) &= \{k,\ 5\}, \\
+f(o_k) &= \{(k + 2) \bmod 5,\ (k + 4) \bmod 5\}, \\
+f(p_k) &= \{(k + 3) \bmod 5,\ (k + 4) \bmod 5\}
+\end{aligned} \qquad (k \in \mathbb{Z}_5). \tag{19}
+\end{equation}
+
+At each outer vertex $(0, k)$, the three incident edges $s_k$, $o_k$, and $o_{k-1}$ receive $\{k, 5\}$, $\{k + 2, k + 4\}$, and $\{k + 1, k + 3\}$ (residues in $\mathbb{Z}_5$), a partition of $[6]$. At each inner vertex $(1, k)$, the three incident edges $s_k$, $p_k$, and $p_{k-2}$ receive $\{k, 5\}$, $\{k + 3, k + 4\}$, and $\{k + 1, k + 2\}$ (residues in $\mathbb{Z}_5$), also a partition of $[6]$. Finally, all $15$ sets in (19) are pairwise distinct: the $5$ spoke sets are the $5$ pairs containing $5$; the $5$ outer sets are the $5$ pairs in $\mathbb{Z}_5$ at cyclic difference $\pm 2$ (indexed uniquely by their midpoint $k + 3 \in \mathbb{Z}_5$); and the $5$ inner sets are the $5$ pairs in $\mathbb{Z}_5$ at cyclic difference $\pm 1$ (indexed uniquely by their smaller cyclic endpoint $k + 3 \in \mathbb{Z}_5$). Hence $\tau'_2(\mathrm{Pet}) = 6$.
+\end{enumerate}
+\textbf{(g) Exact connected cubic spectrum $\{6, 7, 8, 9\}$.} If $G$ is any finite connected cubic simple graph (connectedness includes $V(G) \ne \emptyset$), Theorem~1.3(c) yields $6 \le \tau'_2(G) \le 9$, so $\tau'_2(G) \in \{6, 7, 8, 9\}$. Conversely, each value in $\{6, 7, 8, 9\}$ is attained by a finite connected cubic simple graph: $6$ by $K_{3, 3}$ (and also by $Q_3$ and $\mathrm{Pet}$), $7$ by the triangular prism $Y_3$, $8$ by $G_{\mathrm{AB}}$ (and also by every diamond necklace $D_m$ with $m \ge 2$), and $9$ by $K_4$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact $2$-tone chromatic indices across subcubic and connected cubic benchmark graphs, witnessing sharpness of Theorems 1.3, 1.4, and 1.5 and the full connected cubic spectrum $\{6, 7, 8, 9\}$.}
+\label{tab:t3}
+\small
+\begin{tabular}{@{}llllllll@{}}
+\toprule
+Graph $G$ & $\lvert V(G) \rvert$ & $\lvert E(G) \rvert$ & Cubic & Claw-free & $K_4$-free & Diamond-free & $\tau'_2(G)$ \\
+\midrule
+$K_{3, 3}$ & $6$ & $9$ & yes & no & yes & yes & $6$ \\
+$Q_3$ & $8$ & $12$ & yes & no & yes & yes & $6$ \\
+$\mathrm{Pet}$ & $10$ & $15$ & yes & no & yes & yes & $6$ \\
+$Y_3$ & $6$ & $9$ & yes & yes & yes & yes & $7$ \\
+$K_4 - e$ & $4$ & $5$ & no & yes & yes & no & $8$ \\
+$D_m$ ($m \ge 2$) & $4m$ & $6m$ & yes & yes & yes & no & $8$ \\
+$G_{\mathrm{AB}}$ \cite[Fig.~2]{ref1} & $10$ & $15$ & yes & no & yes & yes & $8$ \\
+$K_4$ & $4$ & $6$ & yes & yes & no & no & $9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formal verification in Lean 4}
+
+Every definition, auxiliary lemma, and theorem of this paper has been formally verified in Lean~4 (\texttt{v4.35.0-rc2}) against Mathlib in the standalone module \leandecl{Arxiv260524571.lean} ($8{,}550$~lines, $25$~public definitions and structures, $19$~exported theorems in the namespace \leandecl{Arxiv260524571}, and $305$~private helper declarations). Every exported theorem depends exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, zero custom axioms, zero reflective or kernel decision tactics, and zero heartbeat overrides. Table~\ref{tab:decls} indexes all $44$ public declarations in strictly ascending source-line order.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.55in}r>{\raggedright\arraybackslash}p{2.70in}@{}}
+\caption{Public declarations in \texttt{Arxiv260524571.lean} in namespace \texttt{Arxiv260524571}.}
+\label{tab:decls} \\
+\toprule
+Declaration & Line & Mathematical content \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Line & Mathematical content \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\leandecl{Is\allowbreak{}TTone\allowbreak{}Vertex\allowbreak{}Coloring} & \texttt{\#L23} & Predicate for $t$-tone vertex $k$-coloring \\
+\leandecl{t\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Number} & \texttt{\#L30} & The $t$-tone chromatic number $\tau_t(G)$ \\
+\leandecl{Is\allowbreak{}TTone\allowbreak{}Edge\allowbreak{}Coloring} & \texttt{\#L36} & Predicate for $t$-tone edge $k$-coloring via $L(G)$ \\
+\leandecl{t\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L44} & The $t$-tone chromatic index $\tau'_t(G)$ \\
+\leandecl{Is\allowbreak{}Two\allowbreak{}Tone\allowbreak{}Edge\allowbreak{}Coloring} & \texttt{\#L50} & Local predicate for $2$-tone edge $k$-coloring \\
+\leandecl{two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L61} & The $2$-tone chromatic index $\tau'_2(G)$ \\
+\leandecl{Is\allowbreak{}Proper\allowbreak{}Edge\allowbreak{}Coloring} & \texttt{\#L65} & Proper edge $p$-coloring predicate \\
+\leandecl{Is\allowbreak{}Strong\allowbreak{}Edge\allowbreak{}Coloring} & \texttt{\#L71} & Strong (distance-$2$) edge $q$-coloring predicate \\
+\leandecl{Is\allowbreak{}Subcubic} & \texttt{\#L79} & Subcubic simple graph predicate ($d_G(v) \le 3$) \\
+\leandecl{Is\allowbreak{}Cubic} & \texttt{\#L83} & Cubic ($3$-regular) simple graph predicate \\
+\leandecl{Is\allowbreak{}Claw\allowbreak{}Free} & \texttt{\#L87} & Claw-free (induced-$K_{1,3}$-free) predicate \\
+\leandecl{Is\allowbreak{}K4\allowbreak{}Free} & \texttt{\#L93} & $K_4$-free simple graph predicate \\
+\leandecl{Is\allowbreak{}Diamond\allowbreak{}Free} & \texttt{\#L99} & Diamond-free ($(K_4 - e)$-free) predicate \\
+\leandecl{Loopless\allowbreak{}Multigraph} & \texttt{\#L106} & Loopless multigraph structure $(V, E, \mathrm{inc})$ \\
+\leandecl{multigraph\allowbreak{}Degree} & \texttt{\#L113} & Vertex degree $d_M(v)$ in a finite multigraph \\
+\leandecl{Is\allowbreak{}Multigraph\allowbreak{}Two\allowbreak{}Tone\allowbreak{}Coloring} & \texttt{\#L121} & Multigraph $2$-tone edge $k$-coloring predicate \\
+\leandecl{multigraph\allowbreak{}Two\allowbreak{}Tone\allowbreak{}Index} & \texttt{\#L130} & Multigraph $2$-tone chromatic index $\tau'_2(M)$ \\
+\leandecl{to\allowbreak{}Loopless\allowbreak{}Multigraph} & \texttt{\#L134} & Canonical multigraph $M(G)$ of a simple graph \\
+\leandecl{diamond\allowbreak{}Graph} & \texttt{\#L139} & Diamond graph $K_4 - e$ on $4$ vertices \\
+\leandecl{diamond\allowbreak{}Necklace} & \texttt{\#L146} & Cubic diamond necklace $D_m$ on $4m$ vertices \\
+\leandecl{prism\allowbreak{}Graph} & \texttt{\#L160} & Prism graph $Y_m = C_m \mathbin{\square} K_2$ on $2m$ vertices \\
+\leandecl{al\allowbreak{}Bazzal\allowbreak{}Fig2\allowbreak{}Graph} & \texttt{\#L172} & Al Bazzal Figure~2 cubic graph $G_{\mathrm{AB}}$ \\
+\leandecl{complete\allowbreak{}Bipartite33} & \texttt{\#L226} & Complete bipartite graph $K_{3,3}$ \\
+\leandecl{hypercube3\allowbreak{}Graph} & \texttt{\#L232} & Three-dimensional hypercube graph $Q_3$ \\
+\leandecl{petersen\allowbreak{}Graph} & \texttt{\#L246} & Petersen graph $\mathrm{Pet}$ on $10$ vertices \\
+\leandecl{t\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}eq\_\allowbreak{}line\allowbreak{}Graph} & \texttt{\#L439} & Proposition~2.1(a): $\tau'_t(G) = \tau_t(L(G))$ \\
+\leandecl{is\allowbreak{}Two\allowbreak{}Tone\allowbreak{}Edge\allowbreak{}Coloring\_\allowbreak{}iff\_\allowbreak{}line\allowbreak{}Graph} & \texttt{\#L453} & Proposition~2.1(b): $t = 2$ coloring equivalence \\
+\leandecl{two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}eq\_\allowbreak{}line\allowbreak{}Graph} & \texttt{\#L515} & Proposition~2.1(b): $\tau'_2(G) = \tau_2(L(G))$ \\
+\leandecl{two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}mono} & \texttt{\#L562} & Proposition~2.1(c): subgraph monotonicity \\
+\leandecl{two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}disjoint\allowbreak{}Union} & \texttt{\#L577} & Proposition~2.1(d): disjoint-union maximum law \\
+\leandecl{two\_\allowbreak{}mul\_\allowbreak{}max\allowbreak{}Degree\_\allowbreak{}le\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L694} & Proposition~2.2(a): $\tau'_2(G) \ge 2 \Delta(G)$ \\
+\leandecl{matching\_\allowbreak{}multiplicity\_\allowbreak{}lower\_\allowbreak{}bound} & \texttt{\#L705} & Proposition~2.2(b): matching multiplicity bounds \\
+\leandecl{two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}le\_\allowbreak{}add\_\allowbreak{}of\_\allowbreak{}proper\_\allowbreak{}strong} & \texttt{\#L759} & Proposition~2.2(c): $\tau'_2(G) \le p + q$ \\
+\leandecl{multigraph\_\allowbreak{}subcubic\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Index\_\allowbreak{}le\_\allowbreak{}nine} & \texttt{\#L5190} & Theorem~1.3(a): subcubic multigraph $\tau'_2(M) \le 9$ \\
+\leandecl{subcubic\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}le\_\allowbreak{}nine} & \texttt{\#L5236} & Theorem~1.3(b): subcubic simple $\tau'_2(G) \le 9$ \\
+\leandecl{conjecture\_\allowbreak{}2\_\allowbreak{}1\_\allowbreak{}cubic\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index\_\allowbreak{}le\_\allowbreak{}nine} & \texttt{\#L5244} & Theorem~1.3(c): Conjecture~2.1, $6 \le \tau'_2(G) \le 9$ \\
+\leandecl{conjecture\_\allowbreak{}2\_\allowbreak{}2\_\allowbreak{}claw\allowbreak{}Free\_\allowbreak{}k4\allowbreak{}Free\_\allowbreak{}subcubic\_\allowbreak{}le\_\allowbreak{}eight} & \texttt{\#L7441} & Theorem~1.4: claw-free $K_4$-free $\tau'_2(G) \le 8$ \\
+\leandecl{complete\allowbreak{}Graph\_\allowbreak{}four\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L7495} & Theorem~1.6(a): $\tau'_2(K_4) = 9$ \\
+\leandecl{diamond\allowbreak{}Graph\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L7545} & Theorem~1.6(b): $\tau'_2(K_4 - e) = 8$ \\
+\leandecl{al\allowbreak{}Bazzal\allowbreak{}Fig2\allowbreak{}Graph\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L7795} & Theorem~1.6(d): $\tau'_2(G_{\mathrm{AB}}) = 8$ \\
+\leandecl{claw\allowbreak{}Free\_\allowbreak{}subcubic\_\allowbreak{}eq\_\allowbreak{}nine\_\allowbreak{}iff\_\allowbreak{}not\_\allowbreak{}is\allowbreak{}K4\allowbreak{}Free} & \texttt{\#L7878} & Theorem~1.5: claw-free $\tau'_2(G) = 9$ dichotomy \\
+\leandecl{diamond\allowbreak{}Necklace\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L7905} & Theorem~1.6(c): $\tau'_2(D_m) = 8$ for $m \ge 2$ \\
+\leandecl{prism\allowbreak{}Graph\_\allowbreak{}three\_\allowbreak{}two\allowbreak{}Tone\allowbreak{}Chromatic\allowbreak{}Index} & \texttt{\#L8052} & Theorem~1.6(e): $\tau'_2(Y_3) = 7$ \\
+\leandecl{cubic\_\allowbreak{}benchmarks\_\allowbreak{}and\_\allowbreak{}spectrum} & \texttt{\#L8458} & Theorem~1.6(f)--(g): $\tau'_2 = 6$ and spectrum $\{6,7,8,9\}$ \\
+\end{longtable}
+\endgroup
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+Hadeel Al Bazzal, \emph{$t$-tone edge coloring of graphs}, arXiv preprint arXiv:2605.24571v1 (May 23, 2026). \url{https://arxiv.org/abs/2605.24571}
+
+\bibitem{ref2}
+Lars D\o{}vling Andersen, \emph{The strong chromatic index of a cubic graph is at most $10$}, Discrete Mathematics \textbf{108} (1992), no.~1--3, 231--252. \url{https://doi.org/10.1016/0012-365X(92)90678-9}
+
+\bibitem{ref3}
+Deepak Bal, Patrick Bennett, Andrzej Dudek, and Alan Frieze, \emph{The $t$-tone chromatic number of random graphs}, Graphs and Combinatorics \textbf{30} (2014), no.~5, 1073--1086. \url{https://doi.org/10.1007/s00373-013-1341-9}
+
+\bibitem{ref4}
+Allan Bickle, \emph{$2$-tone coloring of joins and products of graphs}, Congressus Numerantium \textbf{217} (2013), 171--190.
+
+\bibitem{ref5}
+Allan Bickle, \emph{$2$-tone coloring of cactus graphs}, Discrete Applied Mathematics \textbf{347} (2024), 175--186. \url{https://doi.org/10.1016/j.dam.2023.12.027}
+
+\bibitem{ref6}
+A.~Bickle and B.~Phillips, \emph{$t$-tone colorings of graphs}, Utilitas Mathematica \textbf{106} (2018), 85--102.
+
+\bibitem{ref7}
+R.~L. Brooks, \emph{On colouring the nodes of a network}, Mathematical Proceedings of the Cambridge Philosophical Society \textbf{37} (1941), no.~2, 194--197. \url{https://doi.org/10.1017/S030500410002168X}
+
+\bibitem{ref8}
+Daniel Cranston, Jaehoon Kim, and William Kinnersley, \emph{New results in $t$-tone coloring of graphs}, The Electronic Journal of Combinatorics \textbf{20} (2013), no.~2, Paper P17. \url{https://doi.org/10.37236/2710}
+
+\bibitem{ref9}
+J.~Dong, \emph{$2$-tone coloring of graphs with maximum degree $4$}, Utilitas Mathematica \textbf{107} (2018), 19--22.
+
+\bibitem{ref10}
+Jiuying Dong, \emph{An upper bound for the $3$-tone chromatic number of graphs with maximum degree $3$}, Graphs and Combinatorics \textbf{38} (2022), no.~5, Paper No.~159. \url{https://doi.org/10.1007/s00373-022-02565-0}
+
+\bibitem{ref11}
+N.~Fonger, J.~Goss, B.~Phillips, and C.~Segroves, \emph{Math 6450: Final Report}, unpublished manuscript, 2009.
+
+\bibitem{ref12}
+Peter Hor\'ak, He Qing, and William~T. Trotter, \emph{Induced matchings in cubic graphs}, Journal of Graph Theory \textbf{17} (1993), no.~2, 151--160. \url{https://doi.org/10.1002/jgt.3190170204}
+
+\bibitem{ref13}
+Julius Petersen, \emph{Die Theorie der regul\"aren graphs}, Acta Mathematica \textbf{15} (1891), 193--220. \url{https://doi.org/10.1007/BF02392606}
+
+\bibitem{ref14}
+T.~Sch\"onberger, \emph{Ein Beweis des Petersenschen Graphensatzes}, Acta Litterarum ac Scientiarum Regiae Universitatis Hungaricae Francisco-Josephinae, Sectio Scientiarum Mathematicarum \textbf{7} (1934), 51--57.
+
+\bibitem{ref15}
+Claude~E. Shannon, \emph{A theorem on coloring the lines of a network}, Journal of Mathematics and Physics \textbf{28} (1949), no.~1--4, 148--152. \url{https://doi.org/10.1002/sapm1949281148}
+
+\bibitem{ref16}
+W.~T. Tutte, \emph{The factorization of linear graphs}, Journal of the London Mathematical Society \textbf{s1-22} (1947), no.~2, 107--111. \url{https://doi.org/10.1112/jlms/s1-22.2.107}
+
+\end{thebibliography}
+
+\end{document}

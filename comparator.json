@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv260524571.tToneChromaticIndex_eq_lineGraph",
+    "Arxiv260524571.isTwoToneEdgeColoring_iff_lineGraph",
+    "Arxiv260524571.twoToneChromaticIndex_eq_lineGraph",
+    "Arxiv260524571.twoToneChromaticIndex_mono",
+    "Arxiv260524571.twoToneChromaticIndex_disjointUnion",
+    "Arxiv260524571.two_mul_maxDegree_le_twoToneChromaticIndex",
+    "Arxiv260524571.matching_multiplicity_lower_bound",
+    "Arxiv260524571.twoToneChromaticIndex_le_add_of_proper_strong",
+    "Arxiv260524571.multigraph_subcubic_twoToneIndex_le_nine",
+    "Arxiv260524571.subcubic_twoToneChromaticIndex_le_nine",
+    "Arxiv260524571.conjecture_2_1_cubic_twoToneChromaticIndex_le_nine",
+    "Arxiv260524571.conjecture_2_2_clawFree_k4Free_subcubic_le_eight",
+    "Arxiv260524571.completeGraph_four_twoToneChromaticIndex",
+    "Arxiv260524571.diamondGraph_twoToneChromaticIndex",
+    "Arxiv260524571.alBazzalFig2Graph_twoToneChromaticIndex",
+    "Arxiv260524571.clawFree_subcubic_eq_nine_iff_not_isK4Free",
+    "Arxiv260524571.diamondNecklace_twoToneChromaticIndex",
+    "Arxiv260524571.prismGraph_three_twoToneChromaticIndex",
+    "Arxiv260524571.cubic_benchmarks_and_spectrum"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

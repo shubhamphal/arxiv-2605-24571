@@ -1,0 +1,207 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Two-Tone Edge Coloring of Subcubic and Claw-Free Graphs: Resolution of the Cubic Conjecture, Claw-Free Dichotomy, and Exact Cubic Spectrum"
+  description: >-
+    Complete, self-contained, computer-free Lean 4 resolution of Conjecture 2.1
+    and the claw-free case of Conjecture 2.2 from Hadeel Al Bazzal, "$t$-tone
+    edge coloring of graphs" (arXiv:2605.24571v1, May 23, 2026), accompanied by
+    an AMS LaTeX paper in paper/arxiv_2605_24571.tex. Establishing from first
+    principles Brooks's theorem, the Petersen-Schonberger 1-factor theorem via
+    Tutte's criterion, the subcubic case of Shannon's multigraph edge-coloring
+    theorem, and finite-to-infinite compactness, we prove: (1) tau'_2(M) <= 9
+    for every finite loopless multigraph M of maximum degree at most 3,
+    tau'_2(G) <= 9 for every finite or infinite subcubic simple graph G, and
+    6 <= tau'_2(G) <= 9 for every nonempty cubic simple graph G (resolving
+    Conjecture 2.1 in full); (2) tau'_2(G) <= 8 for every finite or infinite
+    claw-free K_4-free subcubic simple graph G (resolving Conjecture 2.2 for all
+    claw-free subcubic graphs, while general non-claw-free K_4-free cubic
+    Conjecture 2.2 remains open), yielding the exact claw-free subcubic
+    dichotomy tau'_2(G) = 9 <-> not IsK4Free G; and (3) exact computer-free
+    evaluations tau'_2(K_4) = 9, tau'_2(K_4 - e) = 8, tau'_2(D_m) = 8 for all
+    cubic diamond necklaces D_m (m >= 2), tau'_2(G_AB) = 8 for Al Bazzal's
+    10-vertex diamond-free cubic graph (Figure 2), tau'_2(Y_3) = 7 for the
+    triangular prism, and tau'_2(K_{3,3}) = tau'_2(Q_3) = tau'_2(Pet) = 6,
+    pinning the finite connected cubic spectrum at {6, 7, 8, 9}.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "05C70"]
+
+sources:
+  - title: "Two-Tone Edge Coloring of Subcubic and Claw-Free Graphs: Resolution of the Cubic Conjecture, Claw-Free Dichotomy, and Exact Cubic Spectrum"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_2605_24571.tex"
+    relationship: "other"
+    note: "Original complete computer-free resolution of Conjecture 2.1 (extending tau'_2 <= 9 to all finite loopless subcubic multigraphs and all finite or infinite subcubic simple graphs) and of the claw-free case of Conjecture 2.2 (tau'_2 <= 8 for all finite or infinite claw-free K_4-free subcubic simple graphs, plus the exact dichotomy tau'_2(G) = 9 <-> not IsK4Free G and exact connected cubic spectrum {6, 7, 8, 9}) of Al Bazzal (arXiv:2605.24571v1, May 23, 2026); formalized in Arxiv260524571.lean with companion paper paper/arxiv_2605_24571.tex. Conjecture 2.2 for general non-claw-free K_4-free cubic graphs remains open."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "$t$-tone edge coloring of graphs"
+    authors:
+      - "Hadeel Al Bazzal"
+    id: "https://arxiv.org/abs/2605.24571"
+    type: "paper"
+    location: "https://arxiv.org/abs/2605.24571"
+    relationship: "background"
+    note: "Preprint arXiv:2605.24571v1 (submitted May 23, 2026, math.CO) introducing t-tone edge colorings and the t-tone chromatic index tau'_t(G), posing Conjecture 2.1 (tau'_2(G) <= 9 for every cubic graph) and Conjecture 2.2 (tau'_2(G) <= 8 for every K_4-free cubic graph), and exhibiting the 10-vertex diamond-free cubic graph of Figure 2 with tau'_2 = 8 (acknowledging Olivier Togni)."
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained formalization in Arxiv260524571.lean (8,550 lines,
+    3 public Mathlib imports and 1 private Mathlib import, 25 public definitions
+    and structures, 19 exported theorems, and 305 private helper declarations)
+    proving Conjecture 2.1 in full (plus all finite loopless subcubic
+    multigraphs and all finite or infinite subcubic simple graphs), the
+    claw-free subcubic case of Conjecture 2.2, the claw-free subcubic dichotomy,
+    foundational line-graph and subadditivity properties, and all exact cubic
+    benchmark evaluations and the connected cubic spectrum {6, 7, 8, 9} without
+    sorry, decide, native_decide, heartbeat overrides, or custom axioms.
+    Conjecture 2.2 for general non-claw-free K_4-free cubic graphs remains open
+    and is outside the scope of this formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 180 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problems sourced from arXiv:2605.24571v1 (Hadeel Al Bazzal, May 23, 2026, Section 2, Conjectures 2.1 and 2.2 and Figure 2); formalized from first principles over Mathlib SimpleGraph and finite loopless multigraphs without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the subcubic multigraph contraction plus Petersen-Schonberger 1-factor/2-factor reserve-color 9-coloring, the claw-free diamond-smoothing plus Shannon leader-bit 8-coloring, the compactness extensions, and all computer-free benchmark evaluations, wrote Arxiv260524571.lean, and prepared paper/arxiv_2605_24571.tex."
+
+fidelity:
+  divergences: >-
+    None. Matching Definition 1.1 and Section 2 of arXiv:2605.24571v1,
+    IsTToneEdgeColoring and tToneChromaticIndex formalize general t-tone edge
+    colorings via line-graph distance, IsTwoToneEdgeColoring and
+    twoToneChromaticIndex are proved equivalent to the t = 2 specialization and
+    to tToneChromaticNumber G.lineGraph 2, IsSubcubic and IsCubic match standard
+    maximum-degree-at-most-3 and 3-regular definitions, all upper-bound theorems
+    construct explicit witnessing 2-tone edge colorings (so sInf of the empty
+    set never occurs), alBazzalFig2Graph reproduces the exact 10-vertex, 15-edge
+    diamond-free cubic graph of Figure 2 (up to 0-based vertex indexing), and
+    general non-claw-free K_4-free cubic Conjecture 2.2 is explicitly left open.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 19 exported theorems (zero sorry, zero decide or native_decide, zero set_option or heartbeat overrides, standard axioms propext, Classical.choice, Quot.sound only), with independent checks against the live arXiv:2605.24571v1 preprint, exact independent computation of tau'_2 on all benchmark graphs, and verification of all bibliography entries and the companion AMS paper."
+
+alignment:
+  namespace: "Arxiv260524571"
+  statements:
+    - source: "Proposition 2.1(a) (paper/arxiv_2605_24571.tex); Definition 1.1 (arXiv:2605.24571v1)"
+      lean: "Arxiv260524571.tToneChromaticIndex_eq_lineGraph"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Exact equality tau'_t(G) = tau_t(L(G)) for every simple graph G and every natural number t (line 439)."
+    - source: "Proposition 2.1(b) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.isTwoToneEdgeColoring_iff_lineGraph"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Equivalence between local 2-tone edge k-colorings and line-graph-distance t-tone edge k-colorings at t = 2 (line 453)."
+    - source: "Proposition 2.1(b) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.twoToneChromaticIndex_eq_lineGraph"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Exact identities tau'_2(G) = tToneChromaticIndex G 2 = tau_2(L(G)) for every simple graph G (line 515)."
+    - source: "Proposition 2.1(c) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.twoToneChromaticIndex_mono"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Monotonicity tau'_2(H) <= tau'_2(G) whenever H embeds as a subgraph of a finitely 2-tone edge-colorable graph G (line 562)."
+    - source: "Proposition 2.1(d) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.twoToneChromaticIndex_disjointUnion"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Disjoint-union identity tau'_2(G + H) = max(tau'_2(G), tau'_2(H)) for finitely 2-tone edge-colorable simple graphs (line 577)."
+    - source: "Proposition 2.2(a) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.two_mul_maxDegree_le_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Star lower bound 2 * Delta(G) <= tau'_2(G) for every finite simple graph G (line 694)."
+    - source: "Proposition 2.2(b) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.matching_multiplicity_lower_bound"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Matching multiplicity lower bounds 2 |E(G)| <= k * mu and 2 |E(G)| <= k * floor(|V(G)| / 2) for any 2-tone edge k-coloring of a finite simple graph G (line 705)."
+    - source: "Proposition 2.2(c) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.twoToneChromaticIndex_le_add_of_proper_strong"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Subadditivity tau'_2(G) <= p + q from any proper edge p-coloring and strong edge q-coloring of G (line 759)."
+    - source: "Theorem 1.3(a) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.multigraph_subcubic_twoToneIndex_le_nine"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Every finite loopless multigraph M of maximum degree at most 3 satisfies tau'_2(M) <= 9 (line 5190)."
+    - source: "Theorem 1.3(b) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.subcubic_twoToneChromaticIndex_le_nine"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Every finite or infinite subcubic simple graph G satisfies tau'_2(G) <= 9 (line 5236)."
+    - source: "Theorem 1.3(c) (paper/arxiv_2605_24571.tex); Conjecture 2.1 (arXiv:2605.24571v1, Section 2)"
+      lean: "Arxiv260524571.conjecture_2_1_cubic_twoToneChromaticIndex_le_nine"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Complete proof of Conjecture 2.1: every cubic simple graph G satisfies tau'_2(G) <= 9, and 6 <= tau'_2(G) whenever V is nonempty (line 5244)."
+    - source: "Theorem 1.4 (paper/arxiv_2605_24571.tex); claw-free case of Conjecture 2.2 (arXiv:2605.24571v1, Section 2)"
+      lean: "Arxiv260524571.conjecture_2_2_clawFree_k4Free_subcubic_le_eight"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Every finite or infinite claw-free K_4-free subcubic simple graph G satisfies tau'_2(G) <= 8 (line 7441)."
+    - source: "Theorem 1.6(a) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.completeGraph_four_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Complete graph K_4 is cubic and satisfies tau'_2(K_4) = 9 (line 7495)."
+    - source: "Theorem 1.6(b) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.diamondGraph_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Diamond graph K_4 - e is subcubic, claw-free, and K_4-free, with exact tau'_2(K_4 - e) = 8 (line 7545)."
+    - source: "Theorem 1.6(d) (paper/arxiv_2605_24571.tex); Figure 2 (arXiv:2605.24571v1, Section 2)"
+      lean: "Arxiv260524571.alBazzalFig2Graph_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Computer-free proof that the 10-vertex, 15-edge graph of Al Bazzal Figure 2 is cubic, diamond-free, and K_4-free, with exact tau'_2 = 8 (line 7795)."
+    - source: "Theorem 1.5 (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.clawFree_subcubic_eq_nine_iff_not_isK4Free"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Exact claw-free subcubic dichotomy: for every claw-free subcubic simple graph G, tau'_2(G) = 9 if and only if G is not K_4-free (line 7878)."
+    - source: "Theorem 1.6(c) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.diamondNecklace_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Every cubic claw-free K_4-free diamond necklace D_m (m >= 2) satisfies exact tau'_2(D_m) = 8 (line 7905)."
+    - source: "Theorem 1.6(e) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.prismGraph_three_twoToneChromaticIndex"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Triangular prism Y_3 is cubic and satisfies exact tau'_2(Y_3) = 7 (line 8052)."
+    - source: "Theorem 1.6(f)-(g) (paper/arxiv_2605_24571.tex)"
+      lean: "Arxiv260524571.cubic_benchmarks_and_spectrum"
+      module: "Arxiv260524571"
+      status: "proved"
+      note: "Exact values tau'_2(K_{3,3}) = tau'_2(Q_3) = tau'_2(Pet) = 6 and exact determination that the finite connected cubic spectrum of tau'_2 is {6, 7, 8, 9} (line 8458)."
