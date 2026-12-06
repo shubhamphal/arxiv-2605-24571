@@ -1030,13 +1030,13 @@ private lemma qw {U : F9} (hU : 5 ≤ U.card) {F : zFS (F9)} (hF : F.card ≤ 5)
   9:=fun i=>v (2*i)
  have n:zIN w:=fun i j h=> by
   have:=zCA Fin.val (k h);change (2*i.1)%5=(2*j.1)%5 at this;exact zFE (by omega)
- let S1:=univ.filter fun i:Fin 5=>({v i,v (i+1)}:F9)∈F;let S2:=univ.filter fun i:Fin 5=>({w i,w
-  (i+1)}:F9)∈F
+ let S1:=univ.filter fun i:Fin 5=>({v i,v (i+1)}:F9)∈F;let S2:=univ.filter fun i:Fin 5=>({w i,
+  w (i+1)}:F9)∈F
  by_cases p:S1.card≤2
  · exact qQ v k hv p
  next=>
-  refine qQ w n (fun i=>hv _) ?_;let g:Fin 5 ⊕ Fin 5→F9:=Sum.elim (fun i=>{v i,v (i+1)}) (fun i=>{w
-   i,w (i+1)})
+  refine qQ w n (fun i=>hv _) ?_;let g:Fin 5 ⊕ Fin 5→F9:=Sum.elim (fun i=>{v i,v (i+1)}) (fun i=>
+   {w i,w (i+1)})
   have f:∀ a b c d:Fin 5,({v a,v b}:F9)={v c,v d}→(a=c∧b=d)∨(a=d∧b=c):=fun a b c d h=> by
    have r:v a∈({v c,v d}:F9):=(by rw[←h];simp);have hb:v b∈({v c,v d}:F9):=(by rw[←h];simp);have
     hc:v c∈({v a,v b}:F9):=(by rw[h];simp);have hd:v d∈({v a,v b}:F9):=(by rw[h];simp);simp
@@ -3407,8 +3407,8 @@ private lemma q03 {fw fz : F9} (hq : fw.card = 2) (hn : fz.card =
    exact eq_univ_iff_forall.2 fun x=>(hf▸h6) (zMU x)
   rw[hi,zCU,zFF]
  have gp:zIN v:=fun i j h=>injOn_of_card_image_eq (by rw[gk,zCU,zFF]) (zMU i) (zMU j) h;have k:∀ i
-  j:Fin 9,i≠j→v i≠v j:=fun i j=>gp.ne;have g:∀ a b c d:Fin 9,a≠c→ a≠d→b≠c→b≠d→Disjoint ({v a,v
-  b}:F9) {v c,v d}:=fun a b c d h1 h2 h3 h4=>qA (k a c h1) (k a d h2) (k b c h3) (k b d h4)
+  j:Fin 9,i≠j→v i≠v j:=fun i j=>gp.ne;have g:∀ a b c d:Fin 9,a≠c→ a≠d→b≠c→b≠d→Disjoint ({v a,
+  v b}:F9) {v c,v d}:=fun a b c d h1 h2 h3 h4=>qA (k a c h1) (k a d h2) (k b c h3) (k b d h4)
  have f:∀ a b c d:Fin 9,a≠c→ a≠d→({v a,v b}:F9)≠{v c,v d}:=fun a b c d h1 h2 he=> by
   have hm:v a∈({v c,v d}:F9):=(by rw[←he];simp);simp only[zMI,zMS] at hm;exact hm.elim (k a c h1)
    (k a d h2)
@@ -5542,13 +5542,13 @@ private lemma qk (l0 l1 l2 : Bool) (a0 a1 a2 q : Fin 4) (hi : a0 ≠ a1) (ji : a
   rw[zDL];intro x hx hy;simp only[zMI,zMS] at hx hy
   rcases hx with rfl|rfl<;>rcases hy with rfl|rfl<;>contradiction
  have gx:∀(S0 S1 S2:F8),S0⊆Q'→S1⊆Q'→S2⊆Q'→(S0=Q∨(l1=false∧l2=false))→(S1=Q∨(l2=false∧l0=false))→
-  (S2=Q∨(l0=false∧l1=false))→∀ n∈S0,∀ m∈S1,∀ s2∈S2,n≠m→ n≠s2→m≠s2→({n,q0D a0}:F8)∉M1∪M2→({m,q0D
-  a1}:F8)∉M2∪M0→({s2,q0D a2}:F8)∉M0∪M1→({n,q0D a0}:F8)≠{q0E l0,q0D a0}→({m,q0D a1}:F8)≠{q0E l1,q0D
-  a1}→({s2,q0D a2}:F8)≠{q0E l2,q0D a2}→∃ e0' e1' e2':F8,e0'.card=2∧e1'.card=2∧e2'.card=2∧Disjoint
-   e0' e1'∧Disjoint e1' e2'∧Disjoint e0' e2'∧Disjoint e0' {q0E l1,q0D a1}∧Disjoint e0' {q0E l2,q0D
-   a2}∧Disjoint e1' {q0E l2,q0D a2}∧Disjoint e1' {q0E l0,q0D a0}∧Disjoint e2' {q0E l0,q0D
-   a0}∧Disjoint e2' {q0E l1,q0D a1}∧e0'∉M1∧e0'∉M2∧e0'≠{q0E l0,q0D a0}∧e1'∉M2∧e1'∉M0∧e1'≠{q0E l1,q0D
-   a1}∧e2'∉M0∧e2'∉M1∧e2'≠{q0E l2,q0D a2}:= by
+  (S2=Q∨(l0=false∧l1=false))→∀ n∈S0,∀ m∈S1,∀ s2∈S2,n≠m→ n≠s2→m≠s2→({n,q0D a0}:F8)∉M1∪M2→({m,
+  q0D a1}:F8)∉M2∪M0→({s2,q0D a2}:F8)∉M0∪M1→({n,q0D a0}:F8)≠{q0E l0,q0D a0}→({m,q0D a1}:F8)≠{q0E l1,
+  q0D a1}→({s2,q0D a2}:F8)≠{q0E l2,q0D a2}→∃ e0' e1' e2':F8,e0'.card=2∧e1'.card=2∧e2'.card=2∧
+   Disjoint e0' e1'∧Disjoint e1' e2'∧Disjoint e0' e2'∧Disjoint e0' {q0E l1,q0D a1}∧
+   Disjoint e0' {q0E l2,q0D a2}∧Disjoint e1' {q0E l2,q0D a2}∧Disjoint e1' {q0E l0,q0D a0}∧
+   Disjoint e2' {q0E l0,q0D a0}∧Disjoint e2' {q0E l1,q0D a1}∧e0'∉M1∧e0'∉M2∧e0'≠{q0E l0,q0D a0}∧
+   e1'∉M2∧e1'∉M0∧e1'≠{q0E l1,q0D a1}∧e2'∉M0∧e2'∉M1∧e2'≠{q0E l2,q0D a2}:= by
   intro S0 S1 S2 u0 u1 u2 c0 c1 c2 n h0 m h1 s2 h2 gl j5 j6 m0 m1 m2 e0 e1 e2
   have tl:∀ a:Fin 4,∀ l:Bool,q0D a≠q0E l:=fun a l h=> by
    have:=gc a;cases l<;>(have hv:=zCA Fin.val h;dsimp[q0E] at hv;omega)
@@ -5576,13 +5576,13 @@ private lemma qk (l0 l1 l2 : Bool) (a0 a1 a2 q : Fin 4) (hi : a0 ≠ a1) (ji : a
   have tt:∀{x y:Fin 4},x≠y→q0D x≠q0D y:=fun h e=>h (hw e);have ho:q0D a0∉Q':=fun h=>f _ h a0 g9 rfl
   have gp:q0D a1∉Q':=fun h=>f _ h a1 g4 rfl;have gj:q0D a2∉Q':=fun h=>f _ h a2 g2 rfl;have _:=k0
   have hd:∀(S:F8) (ga:S⊆Q') (ju:S=Q∨(l1=false∧l2=false)) (j1:S=Q∨(l2=false∧l0=false)) {n m z0 z1:Fin
-   8},n∈S→m∈S→z0∈Q'→z1∈Q'→ n≠m→z0≠z1→z0≠n→z1≠n→z0≠m→z1≠m→({q0D a0,n}:F8)∉M1→({q0D
-   a0,n}:F8)∉M2→({q0D a1,m}:F8)∉M2→({q0D a1,m}:F8)∉M0→({z0,z1}:F8)∉M0→({z0,z1}:F8)∉M1→
+   8},n∈S→m∈S→z0∈Q'→z1∈Q'→ n≠m→z0≠z1→z0≠n→z1≠n→z0≠m→z1≠m→({q0D a0,n}:F8)∉M1→
+   ({q0D a0,n}:F8)∉M2→({q0D a1,m}:F8)∉M2→({q0D a1,m}:F8)∉M0→({z0,z1}:F8)∉M0→({z0,z1}:F8)∉M1→
    ∃ e0' e1' e2':F8,e0'.card=2∧e1'.card=2∧e2'.card=2∧Disjoint e0' e1'∧Disjoint e1' e2'∧Disjoint e0'
-    e2'∧Disjoint e0' {q0E l1,q0D a1}∧Disjoint e0' {q0E l2,q0D a2}∧Disjoint e1' {q0E l2,q0D
-    a2}∧Disjoint e1' {q0E l0,q0D a0}∧Disjoint e2' {q0E l0,q0D a0}∧Disjoint e2' {q0E l1,q0D a1}∧
-    e0'∉M1∧e0'∉M2∧e0'≠{q0E l0,q0D a0}∧e1'∉M2∧e1'∉M0∧e1'≠{q0E l1,q0D a1}∧e2'∉M0∧e2'∉M1∧e2'≠{q0E
-    l2,q0D a2}:=
+    e2'∧Disjoint e0' {q0E l1,q0D a1}∧Disjoint e0' {q0E l2,q0D a2}∧Disjoint e1' {q0E l2,
+    q0D a2}∧Disjoint e1' {q0E l0,q0D a0}∧Disjoint e2' {q0E l0,q0D a0}∧Disjoint e2' {q0E l1,q0D a1}∧
+    e0'∉M1∧e0'∉M2∧e0'≠{q0E l0,q0D a0}∧e1'∉M2∧e1'∉M0∧e1'≠{q0E l1,q0D a1}∧e2'∉M0∧e2'∉M1∧e2'≠
+    {q0E l2,q0D a2}:=
    fun S ga ju j1 {n m z0 z1} g3 w g5 g6 gl hz z0s0 z1s0 z0s1 z1s1 je jh jf jk ka k2=>
     ⟨{n,q0D a0},{m,q0D a1},{z0,z1},zCR (f n (ga g3) a0 g9),zCR (f m (ga w) a1 g4),zCR hz,g8 gl (f n
      (ga g3) a1 g4) (f m (ga w) a0 g9).symm (tt hi),g8 z0s1.symm z1s1.symm (f z0 g5 a1 g4).symm (f
@@ -5656,8 +5656,8 @@ private lemma qk (l0 l1 l2 : Bool) (a0 a1 a2 q : Fin 4) (hi : a0 ≠ a1) (ji : a
      hf).1 (zn z0 hh).2 (zn z1 hf).2
      je jh jf jk hu.1 hu.2
   next=>
-   have gb:Q⊆Q':=zSI2 1 Q;let A0:=Q.filter fun s=>({q0D a0,s}:F8)∉M1;let A1:=Q.filter fun s=>({q0D
-    a1,s}:F8)∉M0;let A2:=Q.filter fun s=>({q0D a2,s}:F8)∉M0∧({q0D a2,s}:F8)∉M1;have
+   have gb:Q⊆Q':=zSI2 1 Q;let A0:=Q.filter fun s=>({q0D a0,s}:F8)∉M1;let A1:=Q.filter fun s=>
+    ({q0D a1,s}:F8)∉M0;let A2:=Q.filter fun s=>({q0D a2,s}:F8)∉M0∧({q0D a2,s}:F8)∉M1;have
     jb:2≤A0.card:=(by
      have:=qK gk (q0D a0) Q (fun h=>ho (gb h));have
     h:=card_filter_add_card_filter_not (s:=Q) (fun
